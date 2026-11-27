@@ -7,8 +7,23 @@ class Enemy:
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, self.width, self.height)
         self.vel = 2  # Enemy speed
+        self.isFacingRight = True  # Track the direction the enemy is facing
     def draw(self, win):
-        pygame.draw.rect(win, (0, 255, 0), self.rect)  # Draw the enemy as a green rectangle
+        image = pygame.image.load("sprites\enemySprites\idle.png")
+        if not self.isFacingRight:
+            image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
+        win.blit(image, (self.rect.x, self.rect.y))
+    def move(self, player):
+        if player.x < self.rect.x:
+            self.rect.x -= self.vel
+            self.isFacingRight = False
+        else:
+            self.rect.x += self.vel
+            self.isFacingRight = True
+        if player.y < self.rect.y:
+            self.rect.y -= self.vel
+        else:
+            self.rect.y += self.vel
 
 class Player:
     width = height = d
@@ -23,6 +38,17 @@ class Player:
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.x, self.y))  # Draw the player as a red rectangle 
+    def move(self, keys):
+        if keys[pygame.K_LEFT] and self.x - self.vel > 0:  # Move left
+            self.x -= self.vel
+            self.isFacingRight = False
+        if keys[pygame.K_RIGHT] and self.x + self.vel + self.width < 800:  # Move right
+            self.x += self.vel
+            self.isFacingRight = True
+        if keys[pygame.K_UP] and self.y - self.vel > 0:  # Move up
+            self.y -= self.vel
+        if keys[pygame.K_DOWN] and self.y + self.vel + self.height < 500:  # Move down
+            self.y += self.vel
     @property
     def x(self):
         return self.rect.x
@@ -67,31 +93,12 @@ class RpgGame:
 
     def check_movement(self):
         keys = pygame.key.get_pressed()
-        self.move_player(keys)
+        self.player.move(keys)
         self.move_enemies()
-        
-    def move_player(self, keys):
-        if keys[pygame.K_LEFT] and self.player.x - self.player.vel > 0:  # Move left
-            self.player.x -= self.player.vel
-            self.player.isFacingRight = False
-        if keys[pygame.K_RIGHT] and self.player.x + self.player.vel + self.player.width < self.WIDTH:  # Move right
-            self.player.x += self.player.vel
-            self.player.isFacingRight = True
-        if keys[pygame.K_UP] and self.player.y - self.player.vel > 0:  # Move up
-            self.player.y -= self.player.vel
-        if keys[pygame.K_DOWN] and self.player.y + self.player.vel + self.player.height < self.HEIGHT:  # Move down
-            self.player.y += self.player.vel
 
     def move_enemies(self):
         for enemy in self.enemies:
-            if self.player.x < enemy.rect.x:
-                enemy.rect.x -= enemy.vel
-            else:
-                enemy.rect.x += enemy.vel
-            if self.player.y < enemy.rect.y:
-                enemy.rect.y -= enemy.vel
-            else:
-                enemy.rect.y += enemy.vel
+            enemy.move(self.player)
             
 
 if __name__ == "__main__":
