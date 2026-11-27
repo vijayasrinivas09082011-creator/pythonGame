@@ -1,6 +1,6 @@
 import pygame
 
-d = 25
+d = 50
 
 class Enemy:
     width = height = d
@@ -18,7 +18,8 @@ class Player:
         self.x = x
         self.y = y
     def draw(self, win):
-        pygame.draw.rect(win, (255, 0, 0), self.rect)  # Draw the player as a red rectangle 
+        image = pygame.image.load("sprites\playerSprites\idle.png")
+        win.blit(image, (self.x, self.y))  # Draw the player as a red rectangle 
     @property
     def x(self):
         return self.rect.x
