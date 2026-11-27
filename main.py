@@ -17,8 +17,11 @@ class Player:
         self.vel = 5  # Player speed
         self.x = x
         self.y = y
+        self.isFacingRight = True  # Track the direction the player is facing
     def draw(self, win):
         image = pygame.image.load("sprites\playerSprites\idle.png")
+        if not self.isFacingRight:
+            image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.x, self.y))  # Draw the player as a red rectangle 
     @property
     def x(self):
@@ -70,8 +73,10 @@ class RpgGame:
     def move_player(self, keys):
         if keys[pygame.K_LEFT] and self.player.x - self.player.vel > 0:  # Move left
             self.player.x -= self.player.vel
+            self.player.isFacingRight = False
         if keys[pygame.K_RIGHT] and self.player.x + self.player.vel + self.player.width < self.WIDTH:  # Move right
             self.player.x += self.player.vel
+            self.player.isFacingRight = True
         if keys[pygame.K_UP] and self.player.y - self.player.vel > 0:  # Move up
             self.player.y -= self.player.vel
         if keys[pygame.K_DOWN] and self.player.y + self.player.vel + self.player.height < self.HEIGHT:  # Move down
