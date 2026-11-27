@@ -1,11 +1,36 @@
 import pygame
 
+d = 25
+
 class Enemy:
-    def __init__(self, x, y, width, height):
-        self.rect = pygame.Rect(x, y, width, height)
+    width = height = d
+    def __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, self.width, self.height)
         self.vel = 2  # Enemy speed
     def draw(self, win):
         pygame.draw.rect(win, (0, 255, 0), self.rect)  # Draw the enemy as a green rectangle
+
+class Player:
+    width = height = d
+    def __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, self.width, self. height)
+        self.vel = 5  # Player speed
+        self.x = x
+        self.y = y
+    def draw(self, win):
+        pygame.draw.rect(win, (255, 0, 0), self.rect)  # Draw the player as a red rectangle 
+    @property
+    def x(self):
+        return self.rect.x
+    @property
+    def y(self):
+        return self.rect.y
+    @x.setter
+    def x(self, value):
+        self.rect.x = value
+    @y.setter
+    def y(self, value):
+        self.rect.y = value
 
 
 class RpgGame:
@@ -16,13 +41,8 @@ class RpgGame:
         self.run = True
         self.CLOCK = pygame.time.Clock()
 
-        self.playerHeight = 20
-        self.playerWidth = 20
-        self.playerX = self.WIDTH // 2 - self.playerWidth // 2
-        self.playerY = self.HEIGHT // 2 - self.playerHeight // 2
-        self.playerVel = 5
-        self.player = pygame.Rect(self.playerX, self.playerY, self.playerWidth, self.playerHeight)
-        self.enemies = [ Enemy(100, 100, 20, 20), Enemy(700, 400, 20, 20) ]
+        self.player = Player(self.WIDTH // 2 - Player.width // 2, self.HEIGHT // 2 - Player.height // 2)
+        self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
 
     def run_game(self):
         while self.run:
@@ -36,7 +56,7 @@ class RpgGame:
 
     def draw_window(self):
         self.WIN.fill((0, 0, 0))  # Fill the window with black color
-        pygame.draw.rect(self.WIN, (255, 0, 0), self.player)  # Draw the player as a red rectangle
+        self.player.draw(self.WIN)
         for enemy in self.enemies:
             enemy.draw(self.WIN)
         pygame.display.update()  # Update the display
@@ -47,14 +67,14 @@ class RpgGame:
         self.move_enemies()
         
     def move_player(self, keys):
-        if keys[pygame.K_LEFT] and self.player.x - self.playerVel > 0:  # Move left
-            self.player.x -= self.playerVel
-        if keys[pygame.K_RIGHT] and self.player.x + self.playerVel + self.player.width < self.WIDTH:  # Move right
-            self.player.x += self.playerVel
-        if keys[pygame.K_UP] and self.player.y - self.playerVel > 0:  # Move up
-            self.player.y -= self.playerVel
-        if keys[pygame.K_DOWN] and self.player.y + self.playerVel + self.player.height < self.HEIGHT:  # Move down
-            self.player.y += self.playerVel
+        if keys[pygame.K_LEFT] and self.player.x - self.player.vel > 0:  # Move left
+            self.player.x -= self.player.vel
+        if keys[pygame.K_RIGHT] and self.player.x + self.player.vel + self.player.width < self.WIDTH:  # Move right
+            self.player.x += self.player.vel
+        if keys[pygame.K_UP] and self.player.y - self.player.vel > 0:  # Move up
+            self.player.y -= self.player.vel
+        if keys[pygame.K_DOWN] and self.player.y + self.player.vel + self.player.height < self.HEIGHT:  # Move down
+            self.player.y += self.player.vel
 
     def move_enemies(self):
         for enemy in self.enemies:
