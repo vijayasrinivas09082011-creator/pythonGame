@@ -1,14 +1,17 @@
 import pygame
-
+pygame.font.init()
 d = 50
 
 class Enemy:
     width = height = d
+    ATTACK_DURATION = 30
+    ATTACK_COOLDOWN = 60
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, self.width, self.height)
         self.vel = 2  # Enemy speed
         self.isFacingRight = True  # Track the direction the enemy is facing
         self.isAttacking = False  # Track if the enemy is attacking
+        self.attack_timer = 0
     def draw(self, win):
         if self.isAttacking:
             image = pygame.image.load(r"sprites\enemySprites\attack.png")
@@ -22,24 +25,25 @@ class Enemy:
         
     def move(self, player):
         attack_range = self.rect.inflate(self.width, self.height)
-        self.isAttacking = attack_range.colliderect(player.rect) 
+        in_attack_range = attack_range.colliderect(player.rect)
         if player.rect.x < self.rect.x:
             self.isFacingRight = False
         else:
             self.isFacingRight = True
+
+        if in_attack_range:
+            self.isAttacking = self.attack_timer < self.ATTACK_DURATION
+            self.attack_timer = (self.attack_timer + 1) % (self.ATTACK_DURATION + self.ATTACK_COOLDOWN)
+        else:
+            self.isAttacking = False
+            self.attack_timer = 0
+
         if self.isAttacking and self.rect.colliderect(player.rect):
-            self.justAttacked = True
-            return
-        else:
             self.justAttacked = False
-        if player.rect.x < self.rect.x:
-            self.rect.x -= self.vel
-        else:
-            self.rect.x += self.vel
-        if player.rect.y < self.rect.y:
-            self.rect.y -= self.vel
-        else:
-            self.rect.y += self.vel
+
+        if not self.rect.colliderect(player.rect):
+            self.rect.x += self.vel if player.rect.x > self.rect.x else -self.vel
+            self.rect.y += self.vel if player.rect.y > self.rect.y else -self.vel
 
 class Player:
     width = height = d
