@@ -10,6 +10,7 @@ class Enemy:
         self.isFacingRight = True  # Track the direction the enemy is facing
     def draw(self, win):
         image = pygame.image.load("sprites\enemySprites\idle.png")
+        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.rect.x, self.rect.y))
@@ -35,19 +36,20 @@ class Player:
         self.isFacingRight = True  # Track the direction the player is facing
     def draw(self, win):
         image = pygame.image.load("sprites\playerSprites\idle.png")
+        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.x, self.y))  # Draw the player as a red rectangle 
     def move(self, keys):
-        if keys[pygame.K_LEFT] and self.x - self.vel > 0:  # Move left
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
             self.isFacingRight = False
-        if keys[pygame.K_RIGHT] and self.x + self.vel + self.width < 800:  # Move right
+        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and self.x + self.vel + self.width < 800:  # Move right
             self.x += self.vel
             self.isFacingRight = True
-        if keys[pygame.K_UP] and self.y - self.vel > 0:  # Move up
+        if (keys[pygame.K_w] or keys[pygame.K_UP]) and self.y - self.vel > 0:  # Move up
             self.y -= self.vel
-        if keys[pygame.K_DOWN] and self.y + self.vel + self.height < 500:  # Move down
+        if (keys[pygame.K_s] or keys[pygame.K_DOWN]) and self.y + self.vel + self.height < 500:  # Move down
             self.y += self.vel
     @property
     def x(self):
