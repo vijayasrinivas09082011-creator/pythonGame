@@ -19,20 +19,24 @@ class Enemy:
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.rect.x, self.rect.y))
+        
     def move(self, player):
-        attack_range = self.rect.inflate(self.width // 2, self.height // 2)
-        self.isAttacking = attack_range.colliderect(player.rect)
-        if player.x < self.rect.x:
+        attack_range = self.rect.inflate(self.width, self.height)
+        self.isAttacking = attack_range.colliderect(player.rect) 
+        if player.rect.x < self.rect.x:
             self.isFacingRight = False
         else:
             self.isFacingRight = True
-        if self.isAttacking:
+        if self.isAttacking and self.rect.colliderect(player.rect):
+            self.justAttacked = True
             return
-        if player.x < self.rect.x:
+        else:
+            self.justAttacked = False
+        if player.rect.x < self.rect.x:
             self.rect.x -= self.vel
         else:
             self.rect.x += self.vel
-        if player.y < self.rect.y:
+        if player.rect.y < self.rect.y:
             self.rect.y -= self.vel
         else:
             self.rect.y += self.vel
@@ -48,17 +52,21 @@ class Player:
         self.isAttacking = False  # Track if the player is attacking
     def draw(self, win, keys):
         if keys[pygame.K_SPACE]:
-            self.isAttacking = True
-            image = pygame.image.load("sprites\playerSprites\\attack.png")
+            image = pygame.image.load(r"sprites\playerSprites\attack.png")
             image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))  # Scale the image to the player's size
         else:
-            image = pygame.image.load("sprites\playerSprites\idle.png")
+            image = pygame.image.load(r"sprites\playerSprites\idle.png")
             image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.x, self.y))
-        self.isAttacking = False  
+    @property
+    def attack_rect(self):
+        if self.isAttacking:
+            return self.rect.inflate(self.width // 2, self.height // 2)
+        return self.rect.copy()
     def move(self, keys):
+        self.isAttacking = keys[pygame.K_SPACE]
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
             self.isFacingRight = False
