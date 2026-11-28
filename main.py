@@ -2,6 +2,15 @@ import pygame
 pygame.font.init()
 d = 50 
 running = True
+
+
+def draw_bar(win, x, y, width, height, value, max_value, background, foreground):
+    ratio = max(0, min(value / max_value, 1))
+    fill_width = int(width * ratio)
+    pygame.draw.rect(win, background, (x, y, width, height))
+    pygame.draw.rect(win, foreground, (x, y, fill_width, height))
+
+
 class Enemy:
     width = height = d
     ATTACK_DURATION = 30
@@ -29,48 +38,39 @@ class Enemy:
         self.draw_cooldown_bar(win)
 
     def move(self, player):
-        attack_range = self.rect.inflate(self.width, self.height)
-        in_attack_range = attack_range.colliderect(player.rect)
+        in_attack_range = self.rect.inflate(self.width, self.height).colliderect(player.rect)
 
-        if (
-            player.isAttacking
-            and player.attack_cooldown_timer == 0
-            and self.rect.colliderect(player.attack_rect)
-        ):
+        if player.isAttacking and self.rect.colliderect(player.attack_rect):
             self.take_damage(player.attack_damage)
-            player.attack_cooldown_timer = player.ATTACK_COOLDOWN
+            player.isAttacking = False
 
-        if player.rect.x < self.rect.x:
-            self.isFacingRight = False
-        else:
-            self.isFacingRight = True
+        self.isFacingRight = player.rect.x >= self.rect.x
 
-        if self.attack_animation_timer > 0:
+        if self.attack_animation_timer:
             self.attack_animation_timer -= 1
             self.isAttacking = in_attack_range and self.attack_animation_timer > 0
-        else:
-            self.isAttacking = False
-            if self.attack_timer < self.ATTACK_COOLDOWN:
-                self.attack_timer += 1
-            elif in_attack_range:
-                self.isAttacking = True
+        elif self.attack_timer == self.ATTACK_COOLDOWN:
+            self.isAttacking = in_attack_range
+            if self.isAttacking:
                 self.attack_animation_timer = self.ATTACK_DURATION
                 self.attack_timer = 0
+        else:
+            self.isAttacking = False
+            self.attack_timer += 1
 
-        if self.isAttacking and self.rect.colliderect(player.rect):
-            if not player.invulnerable:
-                player.currHp -= 15
-                player.invulnerable = True
-                player.invulnerability_timer = 60  # Set the invulnerability timer
-                self.isAttacking = False  # Reduce player's health when attacked
+        hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable
+        if (hitPlayer):
+            player.currHp -= 15
+            player.invulnerable = True
+            player.invulnerability_timer = 60
+            self.isAttacking = False
 
         if not self.rect.colliderect(player.rect):
             self.rect.x += self.vel if player.rect.x > self.rect.x else -self.vel
             self.rect.y += self.vel if player.rect.y > self.rect.y else -self.vel
         if player.invulnerability_timer > 0:
             player.invulnerability_timer -= 1
-            if player.invulnerability_timer == 0:
-                player.invulnerable = False  # Reset invulnerability when timer reaches 0
+            player.invulnerable = player.invulnerability_timer > 0
     def take_damage(self, amount):
         self.currHp -= amount
         if self.currHp <= 0:
@@ -83,18 +83,14 @@ class Enemy:
     def draw_health_bar(self, win):
         bar_width = 75
         bar_height = 10
-        health_ratio = self.currHp / self.maxHp
-        health_bar_width = int(bar_width * health_ratio)
-        pygame.draw.rect(win, (255, 0, 0), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 15, bar_width, bar_height))  # Red background
-        pygame.draw.rect(win, (0, 255, 0), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 15, health_bar_width, bar_height))  # Green foreground
+        x = self.rect.x + self.width // 2 - bar_width // 2
+        draw_bar(win, x, self.rect.y - 15, bar_width, bar_height, self.currHp, self.maxHp, (255, 0, 0), (0, 255, 0))
 
     def draw_cooldown_bar(self, win):
         bar_width = 75
         bar_height = 5
-        cooldown_ratio = self.attack_timer / self.ATTACK_COOLDOWN
-        cooldown_bar_width = int(bar_width * cooldown_ratio)
-        pygame.draw.rect(win, (128, 128, 128), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 25, bar_width, bar_height))  # Gray background
-        pygame.draw.rect(win, (255, 255, 0), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 25, cooldown_bar_width, bar_height))  # Yellow foreground
+        x = self.rect.x + self.width // 2 - bar_width // 2
+        draw_bar(win, x, self.rect.y - 25, bar_width, bar_height, self.attack_timer, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
 
 class Player:
     width = height = d
@@ -114,12 +110,12 @@ class Player:
         self.invulnerable = False
         self.invulnerability_timer = 0 # Track the invulnerability timer
 
-    def draw(self, win, keys):
+    def draw(self, win):
         if self.currHp <= 0:
             global running
             running = False  # Stop the game if the enemy is dead
             return
-        if keys[pygame.K_SPACE]:
+        if self.isAttacking or self.attack_cooldown_timer == self.ATTACK_COOLDOWN:
             image = pygame.image.load(r"sprites\playerSprites\attack.png")
             image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))  # Scale the image to the player's size
         else:
@@ -133,10 +129,13 @@ class Player:
     def draw_health_bar(self, win):
         bar_width = 200
         bar_height = 20
-        health_ratio = self.currHp / self.maxHp
-        health_bar_width = int(bar_width * health_ratio)
-        pygame.draw.rect(win, (255, 0, 0), (10, 10, bar_width, bar_height))  # Red background
-        pygame.draw.rect(win, (0, 255, 0), (10, 10, health_bar_width, bar_height))  # Green foreground 
+        draw_bar(win, 10, 10, bar_width, bar_height, self.currHp, self.maxHp, (255, 0, 0), (0, 255, 0))
+
+    def draw_cooldown_bar(self, win):
+        bar_width = 200
+        bar_height = 8
+        cooldown_progress = self.ATTACK_COOLDOWN - self.attack_cooldown_timer
+        draw_bar(win, 10, 35, bar_width, bar_height, cooldown_progress, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
     
     @property
     def attack_rect(self):
@@ -147,7 +146,11 @@ class Player:
     def move(self, keys):
         if self.attack_cooldown_timer > 0:
             self.attack_cooldown_timer -= 1
-        self.isAttacking = keys[pygame.K_SPACE]
+        self.isAttacking = (
+            keys[pygame.K_SPACE] and self.attack_cooldown_timer == 0
+        )
+        if self.isAttacking:
+            self.attack_cooldown_timer = self.ATTACK_COOLDOWN
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
             self.isFacingRight = False
@@ -192,15 +195,16 @@ class RpgGame:
                 if event.type == pygame.QUIT:
                     running = False
             self.check_movement()
-            self.draw_window(keys=pygame.key.get_pressed())
+            self.draw_window()
             self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
         self.lose_screen()  # Check if the player has lost the game
         pygame.quit()
 
-    def draw_window(self, keys):
+    def draw_window(self):
         self.WIN.blit(self.bg_image, (0, 0))  # Draw the background image
-        self.player.draw(self.WIN, keys)
+        self.player.draw(self.WIN)
         self.player.draw_health_bar(self.WIN)
+        self.player.draw_cooldown_bar(self.WIN)
         for enemy in self.enemies:
             if enemy.currHp <= 0:  # Only draw the enemy if it's alive
                 self.enemies.remove(enemy)
