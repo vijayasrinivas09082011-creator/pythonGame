@@ -67,10 +67,19 @@ class Enemy:
         self.currHp -= amount
         if self.currHp <= 0:
             self.currHp = 0  # Ensure health doesn't go below 0
+            
             return True  # Enemy is dead
             # Handle enemy death here (e.g., remove from game, play animation, etc.)
         return False  # Enemy is still alive
-    
+
+    def draw_health_bar(self, win):
+        bar_width = 75
+        bar_height = 10
+        health_ratio = self.currHp / self.maxHp
+        health_bar_width = int(bar_width * health_ratio)
+        pygame.draw.rect(win, (255, 0, 0), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 15, bar_width, bar_height))  # Red background
+        pygame.draw.rect(win, (0, 255, 0), (self.rect.x + self.width // 2 - bar_width // 2, self.rect.y - 15, health_bar_width, bar_height))  # Green foreground
+
 class Player:
     width = height = d
     ATTACK_COOLDOWN = 30
@@ -178,6 +187,7 @@ class RpgGame:
                 self.enemies.remove(enemy)
             else:
                 enemy.draw(self.WIN)
+                enemy.draw_health_bar(self.WIN)
         pygame.display.update()  # Update the display
 
     def check_movement(self):
