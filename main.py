@@ -12,6 +12,8 @@ class Enemy:
         self.isFacingRight = True  # Track the direction the enemy is facing
         self.isAttacking = False  # Track if the enemy is attacking
         self.attack_timer = 0
+        self.maxHp = 40
+        self.currHp = self.maxHp  # Track the enemy's current health
     def draw(self, win):  # Don't draw the enemy if it's dead
         if self.isAttacking:
             image = pygame.image.load(r"sprites\enemySprites\attack.png")
@@ -26,6 +28,15 @@ class Enemy:
     def move(self, player):
         attack_range = self.rect.inflate(self.width, self.height)
         in_attack_range = attack_range.colliderect(player.rect)
+
+        if (
+            player.isAttacking
+            and player.attack_cooldown_timer == 0
+            and self.rect.colliderect(player.attack_rect)
+        ):
+            self.take_damage(player.attack_damage)
+            player.attack_cooldown_timer = player.ATTACK_COOLDOWN
+
         if player.rect.x < self.rect.x:
             self.isFacingRight = False
         else:
@@ -52,12 +63,23 @@ class Enemy:
             player.invulnerability_timer -= 1
             if player.invulnerability_timer == 0:
                 player.invulnerable = False  # Reset invulnerability when timer reaches 0
-
+    def take_damage(self, amount):
+        self.currHp -= amount
+        if self.currHp <= 0:
+            self.currHp = 0  # Ensure health doesn't go below 0
+            return True  # Enemy is dead
+            # Handle enemy death here (e.g., remove from game, play animation, etc.)
+        return False  # Enemy is still alive
+    
 class Player:
     width = height = d
+    ATTACK_COOLDOWN = 30
+
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, self.width, self. height)
         self.vel = 5  # Player speed
+        self.attack_damage = 10  # Track the player's attack damage
+        self.attack_cooldown_timer = 0
         self.x = x
         self.y = y
         self.isFacingRight = True  # Track the direction the player is facing
@@ -65,7 +87,8 @@ class Player:
         self.maxHp = 100  # Track the player's maximum health
         self.currHp = self.maxHp  # Track the player's current health
         self.invulnerable = False
-        self.invulnerability_timer = 0  # Track the invulnerability timer
+        self.invulnerability_timer = 0 # Track the invulnerability timer
+
     def draw(self, win, keys):
         if self.currHp <= 0:
             global running
@@ -79,7 +102,9 @@ class Player:
             image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
+        
         win.blit(image, (self.x, self.y))
+    
     def draw_health_bar(self, win):
         bar_width = 200
         bar_height = 20
@@ -87,12 +112,16 @@ class Player:
         health_bar_width = int(bar_width * health_ratio)
         pygame.draw.rect(win, (255, 0, 0), (10, 10, bar_width, bar_height))  # Red background
         pygame.draw.rect(win, (0, 255, 0), (10, 10, health_bar_width, bar_height))  # Green foreground 
+    
     @property
     def attack_rect(self):
         if self.isAttacking:
             return self.rect.inflate(self.width // 2, self.height // 2)
         return self.rect.copy()
+    
     def move(self, keys):
+        if self.attack_cooldown_timer > 0:
+            self.attack_cooldown_timer -= 1
         self.isAttacking = keys[pygame.K_SPACE]
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
@@ -145,7 +174,10 @@ class RpgGame:
         self.player.draw(self.WIN, keys)
         self.player.draw_health_bar(self.WIN)
         for enemy in self.enemies:
-            enemy.draw(self.WIN)
+            if enemy.currHp <= 0:  # Only draw the enemy if it's alive
+                self.enemies.remove(enemy)
+            else:
+                enemy.draw(self.WIN)
         pygame.display.update()  # Update the display
 
     def check_movement(self):
