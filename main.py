@@ -176,6 +176,7 @@ class RpgGame:
             self.check_movement()
             self.draw_window(keys=pygame.key.get_pressed())
             self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
+        self.lose_screen()  # Check if the player has lost the game
         pygame.quit()
 
     def draw_window(self, keys):
@@ -198,7 +199,13 @@ class RpgGame:
     def move_enemies(self):
         for enemy in self.enemies:
             enemy.move(self.player)
-            
+
+    def lose_screen(self):
+        font = pygame.font.SysFont("comicsans", 50)
+        text = font.render("You Lost!", True, (255, 0, 0))
+        self.WIN.blit(text, (self.WIDTH // 2 - text.get_width() // 2, self.HEIGHT // 2 - text.get_height() // 2))
+        pygame.display.update()
+        pygame.time.delay(3000)  # Display the lose screen for 3 seconds
 
 if __name__ == "__main__":
     game = RpgGame()
