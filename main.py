@@ -1,11 +1,11 @@
 import pygame
 pygame.font.init()
 d = 50
-
+running = True
 class Enemy:
     width = height = d
-    ATTACK_DURATION = 30
-    ATTACK_COOLDOWN = 60
+    ATTACK_DURATION = 60
+    ATTACK_COOLDOWN = 90
     def __init__(self, x, y):
         self.rect = pygame.Rect(x, y, self.width, self.height)
         self.vel = 2  # Enemy speed
@@ -39,11 +39,19 @@ class Enemy:
             self.attack_timer = 0
 
         if self.isAttacking and self.rect.colliderect(player.rect):
-            self.justAttacked = False
+            if not player.invulnerable:
+                player.currHp -= 5
+                player.invulnerable = True
+                player.invulnerability_timer = 60  # Set the invulnerability timer
+                self.isAttacking = False  # Reduce player's health when attacked
 
         if not self.rect.colliderect(player.rect):
             self.rect.x += self.vel if player.rect.x > self.rect.x else -self.vel
             self.rect.y += self.vel if player.rect.y > self.rect.y else -self.vel
+        if player.invulnerability_timer > 0:
+            player.invulnerability_timer -= 1
+            if player.invulnerability_timer == 0:
+                player.invulnerable = False  # Reset invulnerability when timer reaches 0
 
 class Player:
     width = height = d
@@ -53,7 +61,11 @@ class Player:
         self.x = x
         self.y = y
         self.isFacingRight = True  # Track the direction the player is facing
-        self.isAttacking = False  # Track if the player is attacking
+        self.isAttacking = False
+        self.maxHp = 100  # Track the player's maximum health
+        self.currHp = self.maxHp  # Track the player's current health
+        self.invulnerable = False
+        self.invulnerability_timer = 0  # Track the invulnerability timer
     def draw(self, win, keys):
         if keys[pygame.K_SPACE]:
             image = pygame.image.load(r"sprites\playerSprites\attack.png")
@@ -64,6 +76,13 @@ class Player:
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.x, self.y))
+    def draw_health_bar(self, win):
+        bar_width = 200
+        bar_height = 20
+        health_ratio = self.currHp / self.maxHp
+        health_bar_width = int(bar_width * health_ratio)
+        pygame.draw.rect(win, (255, 0, 0), (10, 10, bar_width, bar_height))  # Red background
+        pygame.draw.rect(win, (0, 255, 0), (10, 10, health_bar_width, bar_height))  # Green foreground 
     @property
     def attack_rect(self):
         if self.isAttacking:
@@ -101,17 +120,16 @@ class RpgGame:
         self.WIDTH = 800
         self.HEIGHT = 500
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
-        self.run = True
         self.CLOCK = pygame.time.Clock()
 
         self.player = Player(self.WIDTH // 2 - Player.width // 2, self.HEIGHT // 2 - Player.height // 2)
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
 
     def run_game(self):
-        while self.run:
+        while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    self.run = False
+                    running = False
             self.check_movement()
             self.draw_window(keys=pygame.key.get_pressed())
             self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
@@ -120,6 +138,7 @@ class RpgGame:
     def draw_window(self, keys):
         self.WIN.fill((0, 0, 0))  # Fill the window with black color
         self.player.draw(self.WIN, keys)
+        self.player.draw_health_bar(self.WIN)
         for enemy in self.enemies:
             enemy.draw(self.WIN)
         pygame.display.update()  # Update the display
