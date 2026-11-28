@@ -163,6 +163,8 @@ class RpgGame:
         self.HEIGHT = 500
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
         self.CLOCK = pygame.time.Clock()
+        self.bg_image = pygame.image.load(r"sprites\bg.jpg")
+        self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
 
         self.player = Player(self.WIDTH // 2 - Player.width // 2, self.HEIGHT // 2 - Player.height // 2)
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
@@ -180,7 +182,7 @@ class RpgGame:
         pygame.quit()
 
     def draw_window(self, keys):
-        self.WIN.fill((0, 0, 0))  # Fill the window with black color
+        self.WIN.blit(self.bg_image, (0, 0))  # Draw the background image
         self.player.draw(self.WIN, keys)
         self.player.draw_health_bar(self.WIN)
         for enemy in self.enemies:
