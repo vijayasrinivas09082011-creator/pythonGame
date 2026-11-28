@@ -12,7 +12,7 @@ class Enemy:
         self.isFacingRight = True  # Track the direction the enemy is facing
         self.isAttacking = False  # Track if the enemy is attacking
         self.attack_timer = 0
-    def draw(self, win):
+    def draw(self, win):  # Don't draw the enemy if it's dead
         if self.isAttacking:
             image = pygame.image.load(r"sprites\enemySprites\attack.png")
             image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))
@@ -40,7 +40,7 @@ class Enemy:
 
         if self.isAttacking and self.rect.colliderect(player.rect):
             if not player.invulnerable:
-                player.currHp -= 5
+                player.currHp -= 15
                 player.invulnerable = True
                 player.invulnerability_timer = 60  # Set the invulnerability timer
                 self.isAttacking = False  # Reduce player's health when attacked
@@ -67,6 +67,10 @@ class Player:
         self.invulnerable = False
         self.invulnerability_timer = 0  # Track the invulnerability timer
     def draw(self, win, keys):
+        if self.currHp <= 0:
+            global running
+            running = False  # Stop the game if the enemy is dead
+            return
         if keys[pygame.K_SPACE]:
             image = pygame.image.load(r"sprites\playerSprites\attack.png")
             image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))  # Scale the image to the player's size
@@ -126,6 +130,7 @@ class RpgGame:
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
 
     def run_game(self):
+        global running
         while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
