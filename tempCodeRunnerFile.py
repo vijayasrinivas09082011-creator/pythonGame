@@ -1,0 +1,115 @@
+import pygame
+
+d = 50
+
+class Enemy:
+    width = height = d
+    def __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, self.width, self.height)
+        self.vel = 2  # Enemy speed
+        self.isFacingRight = True  # Track the direction the enemy is facing
+    def draw(self, win):
+        image = pygame.image.load("sprites\enemySprites\idle.png")
+        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
+        if not self.isFacingRight:
+            image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
+        win.blit(image, (self.rect.x, self.rect.y))
+    def move(self, player):
+        if player.x < self.rect.x:
+            self.rect.x -= self.vel
+            self.isFacingRight = False
+        else:
+            self.rect.x += self.vel
+            self.isFacingRight = True
+        if player.y < self.rect.y:
+            self.rect.y -= self.vel
+        else:
+            self.rect.y += self.vel
+
+class Player:
+    width = height = d
+    def __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, self.width, self. height)
+        self.vel = 5  # Player speed
+        self.x = x
+        self.y = y
+        self.isFacingRight = True  # Track the direction the player is facing
+        self.isAttacking = False  # Track if the player is attacking
+    def draw(self, win, keys):
+        if keys[pygame.K_SPACE]:
+            self.isAttacking = True
+            image = pygame.image.load("sprites\playerSprites\attack.png")
+        else:
+            image = pygame.image.load("sprites\playerSprites\idle.png")
+        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
+        if not self.isFacingRight:
+            image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
+        win.blit(image, (self.x, self.y))
+        self.isAttacking = False  
+    def move(self, keys):
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
+            self.x -= self.vel
+            self.isFacingRight = False
+        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and self.x + self.vel + self.width < 800:  # Move right
+            self.x += self.vel
+            self.isFacingRight = True
+        if (keys[pygame.K_w] or keys[pygame.K_UP]) and self.y - self.vel > 0:  # Move up
+            self.y -= self.vel
+        if (keys[pygame.K_s] or keys[pygame.K_DOWN]) and self.y + self.vel + self.height < 500:  # Move down
+            self.y += self.vel
+    
+    @property
+    def x(self):
+        return self.rect.x
+    @property
+    def y(self):
+        return self.rect.y
+    @x.setter
+    def x(self, value):
+        self.rect.x = value
+    @y.setter
+    def y(self, value):
+        self.rect.y = value
+
+
+class RpgGame:
+    def __init__(self):
+        self.WIDTH = 800
+        self.HEIGHT = 500
+        self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
+        self.run = True
+        self.CLOCK = pygame.time.Clock()
+
+        self.player = Player(self.WIDTH // 2 - Player.width // 2, self.HEIGHT // 2 - Player.height // 2)
+        self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
+
+    def run_game(self):
+        while self.run:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.run = False
+            self.check_movement()
+            self.draw_window(keys=pygame.key.get_pressed())
+            self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
+        pygame.quit()
+
+    def draw_window(self, keys):
+        self.WIN.fill((0, 0, 0))  # Fill the window with black color
+        self.player.draw(self.WIN, keys)
+        for enemy in self.enemies:
+            enemy.draw(self.WIN)
+        pygame.display.update()  # Update the display
+
+    def check_movement(self):
+        keys = pygame.key.get_pressed()
+        self.player.move(keys)
+        self.move_enemies()
+
+    def move_enemies(self):
+        for enemy in self.enemies:
+            enemy.move(self.player)
+            
+
+if __name__ == "__main__":
+    game = RpgGame()
+    game.run_game()

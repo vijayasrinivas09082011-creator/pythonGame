@@ -8,19 +8,30 @@ class Enemy:
         self.rect = pygame.Rect(x, y, self.width, self.height)
         self.vel = 2  # Enemy speed
         self.isFacingRight = True  # Track the direction the enemy is facing
+        self.isAttacking = False  # Track if the enemy is attacking
     def draw(self, win):
-        image = pygame.image.load("sprites\enemySprites\idle.png")
-        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
+        if self.isAttacking:
+            image = pygame.image.load(r"sprites\enemySprites\attack.png")
+            image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))
+        else:
+            image = pygame.image.load(r"sprites\enemySprites\idle.png")
+            image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.rect.x, self.rect.y))
     def move(self, player):
+        attack_range = self.rect.inflate(self.width // 2, self.height // 2)
+        self.isAttacking = attack_range.colliderect(player.rect)
         if player.x < self.rect.x:
-            self.rect.x -= self.vel
             self.isFacingRight = False
         else:
-            self.rect.x += self.vel
             self.isFacingRight = True
+        if self.isAttacking:
+            return
+        if player.x < self.rect.x:
+            self.rect.x -= self.vel
+        else:
+            self.rect.x += self.vel
         if player.y < self.rect.y:
             self.rect.y -= self.vel
         else:
@@ -34,12 +45,19 @@ class Player:
         self.x = x
         self.y = y
         self.isFacingRight = True  # Track the direction the player is facing
-    def draw(self, win):
-        image = pygame.image.load("sprites\playerSprites\idle.png")
-        image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
+        self.isAttacking = False  # Track if the player is attacking
+    def draw(self, win, keys):
+        if keys[pygame.K_SPACE]:
+            self.isAttacking = True
+            image = pygame.image.load("sprites\playerSprites\\attack.png")
+            image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))  # Scale the image to the player's size
+        else:
+            image = pygame.image.load("sprites\playerSprites\idle.png")
+            image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
-        win.blit(image, (self.x, self.y))  # Draw the player as a red rectangle 
+        win.blit(image, (self.x, self.y))
+        self.isAttacking = False  
     def move(self, keys):
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
@@ -51,6 +69,7 @@ class Player:
             self.y -= self.vel
         if (keys[pygame.K_s] or keys[pygame.K_DOWN]) and self.y + self.vel + self.height < 500:  # Move down
             self.y += self.vel
+    
     @property
     def x(self):
         return self.rect.x
@@ -82,13 +101,13 @@ class RpgGame:
                 if event.type == pygame.QUIT:
                     self.run = False
             self.check_movement()
-            self.draw_window()
+            self.draw_window(keys=pygame.key.get_pressed())
             self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
         pygame.quit()
 
-    def draw_window(self):
+    def draw_window(self, keys):
         self.WIN.fill((0, 0, 0))  # Fill the window with black color
-        self.player.draw(self.WIN)
+        self.player.draw(self.WIN, keys)
         for enemy in self.enemies:
             enemy.draw(self.WIN)
         pygame.display.update()  # Update the display
