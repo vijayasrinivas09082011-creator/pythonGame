@@ -61,6 +61,7 @@ class Enemy:
         hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable
         if (hitPlayer):
             player.currHp -= 15
+            player.is_hurt = 1 if player.is_hurt == 0 else 0
             player.invulnerable = True
             player.invulnerability_timer = 60
             self.isAttacking = False
@@ -109,18 +110,34 @@ class Player:
         self.currHp = self.maxHp  # Track the player's current health
         self.invulnerable = False
         self.invulnerability_timer = 0 # Track the invulnerability timer
-
+        self.idleSprites = []
+        for i in range(6):
+            fp = f"sprites\playerSprites\idle\idle{i}.png"
+            img = pygame.image.load(fp)
+            img = pygame.transform.scale(img, (self.width, self.height))
+            self.idleSprites.append(img)
+        self.idle_counter = 0
+        self.attacking_sprite = pygame.transform.scale(pygame.image.load(r"sprites\playerSprites\attack.png"),  (self.width * 1.2, self.height * 1.2))
+        self.hurt_sprites = []
+        for i in range(2):
+            img = pygame.transform.scale(pygame.image.load(f"sprites\playerSprites\hrt\hrt{i}.png"), (self.width, self.height))
+            self.hurt_sprites.append(img)
+        self.is_hurt = 0 # 0 = not hurt, 1 = first sprite, 2 = second sprite
     def draw(self, win):
         if self.currHp <= 0:
             global running
             running = False  # Stop the game if the enemy is dead
             return
         if self.isAttacking or self.attack_cooldown_timer == self.ATTACK_COOLDOWN:
-            image = pygame.image.load(r"sprites\playerSprites\attack.png")
-            image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))  # Scale the image to the player's size
+            image = self.attacking_sprite  # Scale the image to the player's size
+        elif self.is_hurt > 0:
+            image = self.hurt_sprites[int(self.is_hurt) - 1]
+            self.is_hurt += 0.25
+            self.is_hurt %= 2
         else:
-            image = pygame.image.load(r"sprites\playerSprites\idle.png")
-            image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the player's size
+            image = self.idleSprites[int(self.idle_counter)]
+            self.idle_counter += 0.1
+            self.idle_counter %= len(self.idleSprites)  # Scale the image to the player's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         
@@ -196,8 +213,9 @@ class RpgGame:
                     running = False
             self.check_movement()
             self.draw_window()
-            self.CLOCK.tick(60)  # Limit the frame rate to 60 FPS
-        self.lose_screen()  # Check if the player has lost the game
+            self.CLOCK.tick(60)# Limit the frame rate to 60 FPS
+        if not running:
+            self.lose_screen()  # Check if the player has lost the game
         pygame.quit()
 
     def draw_window(self):
