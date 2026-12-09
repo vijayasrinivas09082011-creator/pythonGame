@@ -28,7 +28,7 @@ class RpgGame:
             if self.player.currHp <= 0:
                 running = False
             self.CLOCK.tick(60)# Limit the frame rate to 60 FPS
-        if self.player.currHp == 0:
+        if self.player.currHp < 0:
             self.lose_screen()  # Check if the player has lost the game
         pygame.quit()
 

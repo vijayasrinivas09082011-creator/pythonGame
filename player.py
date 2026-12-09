@@ -20,13 +20,13 @@ class Player:
         self.invulnerability_timer = 0 # Track the invulnerability timer
         self.idleSprites = []
         for i in range(6):
-            img = pygame.transform.scale(pygame.image.load(f"sprites\playerSprites\idle\idle{i}.png"), (self.width, self.height))
+            img = pygame.transform.scale(pygame.image.load(f"sprites/playerSprites/idle/idle{i}.png"), (self.width, self.height))
             self.idleSprites.append(img)
         self.idle_counter = 0
-        self.attacking_sprite = pygame.transform.scale(pygame.image.load(r"sprites\playerSprites\attack.png"),  (self.width * 1.2, self.height * 1.2))
+        self.attacking_sprite = pygame.transform.scale(pygame.image.load("sprites/playerSprites/attack.png"),  (self.width * 1.2, self.height * 1.2))
         self.hurt_sprites = []
         for i in range(2):
-            img = pygame.transform.scale(pygame.image.load(f"sprites\playerSprites\hrt\hrt{i}.png"), (self.width, self.height))
+            img = pygame.transform.scale(pygame.image.load(f"sprites/playerSprites/hrt/hrt{i}.png"), (self.width, self.height))
             self.hurt_sprites.append(img)
         self.is_hurt = 0 # 0 = not hurt, 1 = first sprite, 2 = second sprite
     

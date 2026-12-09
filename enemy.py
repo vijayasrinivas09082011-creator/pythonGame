@@ -15,12 +15,12 @@ class Enemy:
         self.attack_animation_timer = 0
         self.maxHp = 40
         self.currHp = self.maxHp  # Track the enemy's current health
-        self.attack_sprite = pygame.transform.scale(pygame.image.load(r"sprites\enemySprites\attack.png"), (self.width * 1.2, self.height * 1.2))
+        self.attack_sprite = pygame.transform.scale(pygame.image.load("sprites/enemySprites/attack.png"), (self.width * 1.2, self.height * 1.2))
     def draw(self, win):  # Don't draw the enemy if it's dead
         if self.isAttacking:
             image = self.attack_sprite
         else:
-            image = pygame.image.load(r"sprites\enemySprites\idle.png")
+            image = pygame.image.load(f"sprites/enemySprites/idle.png")
             image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
@@ -64,6 +64,7 @@ class Enemy:
         if player.invulnerability_timer > 0: #this makes sure enemies can not spam attack the player all at once
             player.invulnerability_timer -= 1
             player.invulnerable = player.invulnerability_timer > 0
+    
     def take_damage(self, amount):
         self.currHp -= amount
         if self.currHp <= 0:
