@@ -15,10 +15,10 @@ class Enemy:
         self.attack_animation_timer = 0
         self.maxHp = 40
         self.currHp = self.maxHp  # Track the enemy's current health
+        self.attack_sprite = pygame.transform.scale(pygame.image.load(r"sprites\enemySprites\attack.png"), (self.width * 1.2, self.height * 1.2))
     def draw(self, win):  # Don't draw the enemy if it's dead
         if self.isAttacking:
-            image = pygame.image.load(r"sprites\enemySprites\attack.png")
-            image = pygame.transform.scale(image, (self.width * 1.2, self.height * 1.2))
+            image = self.attack_sprite
         else:
             image = pygame.image.load(r"sprites\enemySprites\idle.png")
             image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
@@ -29,27 +29,28 @@ class Enemy:
         self.draw_cooldown_bar(win)
 
     def move(self, player):
-        in_attack_range = self.rect.inflate(self.width, self.height).colliderect(player.rect)
-
-        if player.isAttacking and self.rect.colliderect(player.attack_rect):
+        in_attack_range = self.rect.inflate(self.width, self.height).colliderect(player.rect) #checks if player is in enemy attacking range
+        if player.isAttacking and self.rect.colliderect(player.attack_rect): # checks if the enemy was hit by the player
             self.take_damage(player.attack_damage)
             player.isAttacking = False
 
         self.isFacingRight = player.rect.x >= self.rect.x
 
-        if self.attack_animation_timer:
+        if self.attack_animation_timer: 
+            # this lets the program know how long the enemy is attacking and how long it needs to use attack sprite over an idle sprite
             self.attack_animation_timer -= 1
             self.isAttacking = in_attack_range and self.attack_animation_timer > 0
-        elif self.attack_timer == self.ATTACK_COOLDOWN:
-            self.isAttacking = in_attack_range
-            if self.isAttacking:
+        elif self.attack_timer == self.ATTACK_COOLDOWN: # this checks if the enemy can attack again
+            self.isAttacking = in_attack_range 
+            if self.isAttacking: # if the enemy can attack and is in range of the player, it will attack and reset its cooldown
                 self.attack_animation_timer = self.ATTACK_DURATION
                 self.attack_timer = 0
         else:
             self.isAttacking = False
-            self.attack_timer += 1
+            self.attack_timer += 1 # this ensures the enemy can eventually attack again
 
-        hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable
+        hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable 
+        # checks if player was hit while they were not invulnerable
         if (hitPlayer):
             player.currHp -= 15
             player.is_hurt = 1 if player.is_hurt == 0 else 0
@@ -57,17 +58,16 @@ class Enemy:
             player.invulnerability_timer = 60
             self.isAttacking = False
 
-        if not self.rect.colliderect(player.rect):
+        if not self.rect.colliderect(player.rect): # if the enemy can still move to get to the player, this makes sure it moves toward the player
             self.rect.x += self.vel if player.rect.x > self.rect.x else -self.vel
             self.rect.y += self.vel if player.rect.y > self.rect.y else -self.vel
-        if player.invulnerability_timer > 0:
+        if player.invulnerability_timer > 0: #this makes sure enemies can not spam attack the player all at once
             player.invulnerability_timer -= 1
             player.invulnerable = player.invulnerability_timer > 0
     def take_damage(self, amount):
         self.currHp -= amount
         if self.currHp <= 0:
-            self.currHp = 0  # Ensure health doesn't go below 0
-            
+            self.currHp = 0  # Ensure health doesn't go below 0 
             return True  # Enemy is dead
             # Handle enemy death here (e.g., remove from game, play animation, etc.)
         return False  # Enemy is still alive

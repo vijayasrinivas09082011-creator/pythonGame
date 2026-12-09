@@ -20,9 +20,7 @@ class Player:
         self.invulnerability_timer = 0 # Track the invulnerability timer
         self.idleSprites = []
         for i in range(6):
-            fp = f"sprites\playerSprites\idle\idle{i}.png"
-            img = pygame.image.load(fp)
-            img = pygame.transform.scale(img, (self.width, self.height))
+            img = pygame.transform.scale(pygame.image.load(f"sprites\playerSprites\idle\idle{i}.png"), (self.width, self.height))
             self.idleSprites.append(img)
         self.idle_counter = 0
         self.attacking_sprite = pygame.transform.scale(pygame.image.load(r"sprites\playerSprites\attack.png"),  (self.width * 1.2, self.height * 1.2))
@@ -31,11 +29,13 @@ class Player:
             img = pygame.transform.scale(pygame.image.load(f"sprites\playerSprites\hrt\hrt{i}.png"), (self.width, self.height))
             self.hurt_sprites.append(img)
         self.is_hurt = 0 # 0 = not hurt, 1 = first sprite, 2 = second sprite
+    
     def draw(self, win):
         if self.currHp <= 0:
-            return
+            return # if player has no hp, they will not be drawn
+        #if/else chain chooses what sprite of the player to draw based on what is happening
         if self.isAttacking or self.attack_cooldown_timer == self.ATTACK_COOLDOWN:
-            image = self.attacking_sprite  # Scale the image to the player's size
+            image = self.attacking_sprite 
         elif self.is_hurt > 0:
             image = self.hurt_sprites[int(self.is_hurt) - 1]
             self.is_hurt += 0.25
@@ -43,9 +43,9 @@ class Player:
         else:
             image = self.idleSprites[int(self.idle_counter)]
             self.idle_counter += 0.1
-            self.idle_counter %= len(self.idleSprites)  # Scale the image to the player's size
+            self.idle_counter %= len(self.idleSprites)  #resets counter to a low integer to not waste storage(i think thats how it works)
         if not self.isFacingRight:
-            image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
+            image = pygame.transform.flip(image, True, False)  #makes sure player is facing right direction
         
         win.blit(image, (self.x, self.y))
     
@@ -64,16 +64,16 @@ class Player:
     def attack_rect(self):
         if self.isAttacking:
             return self.rect.inflate(self.width // 2, self.height // 2)
-        return self.rect.copy()
+        return self.rect.copy() #inflates the users hitbox to match the attacking sprite
     
     def move(self, keys):
         if self.attack_cooldown_timer > 0:
-            self.attack_cooldown_timer -= 1
+            self.attack_cooldown_timer -= 1 # decrements timer so player can eventually attack
         self.isAttacking = (
             keys[pygame.K_SPACE] and self.attack_cooldown_timer == 0
         )
         if self.isAttacking:
-            self.attack_cooldown_timer = self.ATTACK_COOLDOWN
+            self.attack_cooldown_timer = self.ATTACK_COOLDOWN # resets cooldown so player can not spam attack
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
             self.x -= self.vel
             self.isFacingRight = False
