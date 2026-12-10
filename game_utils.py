@@ -1,8 +1,5 @@
 import pygame
 
-d = 50
-
-
 def draw_bar(win, x, y, width, height, value, max_value, background, foreground):
     ratio = max(0, min(value / max_value, 1))
     fill_width = int(width * ratio)
@@ -15,7 +12,11 @@ class Sprite:
         self.fp = filepath
         self.rect = pygame.Rect(x, y, self.width, self.height)
         self.x = x
-        self.y = y
+        self.y = y    
+
+    def move():
+         raise NotImplementedError("Method is abstract, Subclass must implement move")
+    
 
     @property
     def x(self):
