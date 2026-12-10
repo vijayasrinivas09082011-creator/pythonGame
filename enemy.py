@@ -16,12 +16,28 @@ class Enemy:
         self.maxHp = 40
         self.currHp = self.maxHp  # Track the enemy's current health
         self.attack_sprite = pygame.transform.scale(pygame.image.load("sprites/enemySprites/attack.png"), (self.width * 1.2, self.height * 1.2))
+        self.idle_sprites = []
+        self.idle_counter = 0
+        for i in range(6):
+            img = pygame.transform.scale(pygame.image.load(f"sprites/enemySprites/idle/idle{i}.png"), (self.width, self.height))
+            self.idle_sprites.append(img)
+        self.hurt_sprites = []
+        self.is_hurt = -1 # 0 = not hurt, 1 = first sprite, 2 = second sprite
+        for i in range(2):
+            img = pygame.transform.scale(pygame.image.load(f"sprites/enemySprites/hrt/hrt{i}.png"), (self.width, self.height))
+            self.hurt_sprites.append(img)
     def draw(self, win):  # Don't draw the enemy if it's dead
         if self.isAttacking:
             image = self.attack_sprite
+        elif self.is_hurt > -1:
+            self.is_hurt += 0.1
+            if int(self.is_hurt) >= 2:
+                self.is_hurt = -1
+            image = self.hurt_sprites[int(self.is_hurt)]
         else:
-            image = pygame.image.load(f"sprites/enemySprites/idle.png")
-            image = pygame.transform.scale(image, (self.width, self.height))  # Scale the image to the enemy's size
+            image = self.idle_sprites[int(self.idle_counter)]
+            self.idle_counter += 0.1  
+            self.idle_counter %= len(self.idle_sprites)
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  # Flip the image horizontally if facing left
         win.blit(image, (self.rect.x, self.rect.y))
@@ -53,7 +69,7 @@ class Enemy:
         # checks if player was hit while they were not invulnerable
         if (hitPlayer):
             player.currHp -= 15
-            player.is_hurt = 1 if player.is_hurt == 0 else 0
+            player.is_hurt = 0
             player.invulnerable = True
             player.invulnerability_timer = 60
             self.isAttacking = False
@@ -67,6 +83,7 @@ class Enemy:
     
     def take_damage(self, amount):
         self.currHp -= amount
+        self.is_hurt = 0
         if self.currHp <= 0:
             self.currHp = 0  # Ensure health doesn't go below 0 
             return True  # Enemy is dead

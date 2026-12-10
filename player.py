@@ -18,17 +18,17 @@ class Player:
         self.currHp = self.maxHp  # Track the player's current health
         self.invulnerable = False
         self.invulnerability_timer = 0 # Track the invulnerability timer
-        self.idleSprites = []
+        self.idle_sprites = []
         for i in range(6):
             img = pygame.transform.scale(pygame.image.load(f"sprites/playerSprites/idle/idle{i}.png"), (self.width, self.height))
-            self.idleSprites.append(img)
+            self.idle_sprites.append(img)
         self.idle_counter = 0
         self.attacking_sprite = pygame.transform.scale(pygame.image.load("sprites/playerSprites/attack.png"),  (self.width * 1.2, self.height * 1.2))
         self.hurt_sprites = []
         for i in range(2):
             img = pygame.transform.scale(pygame.image.load(f"sprites/playerSprites/hrt/hrt{i}.png"), (self.width, self.height))
             self.hurt_sprites.append(img)
-        self.is_hurt = 0 # 0 = not hurt, 1 = first sprite, 2 = second sprite
+        self.is_hurt = -1 # -1 = not hurt, 0 = first sprite, 1 = second sprite
     
     def draw(self, win):
         if self.currHp <= 0:
@@ -36,14 +36,15 @@ class Player:
         #if/else chain chooses what sprite of the player to draw based on what is happening
         if self.isAttacking or self.attack_cooldown_timer == self.ATTACK_COOLDOWN:
             image = self.attacking_sprite 
-        elif self.is_hurt > 0:
-            image = self.hurt_sprites[int(self.is_hurt) - 1]
-            self.is_hurt += 0.25
-            self.is_hurt %= 2
+        elif self.is_hurt > -1:
+                self.is_hurt += 0.1
+                if int(self.is_hurt) >= 2:
+                    self.is_hurt = -1
+                image = self.hurt_sprites[int(self.is_hurt)]
         else:
-            image = self.idleSprites[int(self.idle_counter)]
+            image = self.idle_sprites[int(self.idle_counter)]
             self.idle_counter += 0.1
-            self.idle_counter %= len(self.idleSprites)  #resets counter to a low integer to not waste storage(i think thats how it works)
+            self.idle_counter %= len(self.idle_sprites)  #resets counter to a low integer to not waste storage(i think thats how it works)
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  #makes sure player is facing right direction
         
