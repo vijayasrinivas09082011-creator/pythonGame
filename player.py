@@ -65,7 +65,7 @@ class Player:
     def attack_rect(self):
         if self.isAttacking:
             return self.rect.inflate(self.width // 2, self.height // 2)
-        return self.rect.copy() #inflates the users hitbox to match the attacking sprite
+        return self.rect.copy() 
     
     def move(self, keys):
         if self.attack_cooldown_timer > 0:

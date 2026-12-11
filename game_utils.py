@@ -28,7 +28,8 @@ class Sprite:
                 )
         # hurt variabes
         self.hurt_counter = 0
-        self.hurt_sprites = 0
+        self.hurt_sprites = []
+        self.is_hurt = -1 # -1 = not hurt, 0 = first sprite, 1 = second sprite
         for i in range(2):
                self.hurt_sprites.append(
                   pygame.transform.scale(
@@ -44,6 +45,10 @@ class Sprite:
                  f"sprites/{self.fp}/attack.png"),  
                  (self.width * 1.2, self.height * 1.2)
         )
+        # invulenrable variables
+        self.invulnerable = False
+        self.invulnerability_timer = 0
+
     def move():
          raise NotImplementedError("Method is abstract, Subclass must implement move")
     
@@ -66,6 +71,27 @@ class Sprite:
             image = pygame.transform.flip(image, True, False)  #makes sure player is facing right direction  
         win.blit(image, (self.x, self.y))
 
+
+    def take_damage(self, amount):
+            self.currHp -= amount
+            self.is_hurt = 0
+            if self.currHp <= 0:
+                self.currHp = 0  # Ensure health doesn't go below 0 
+                return True  # Entity is dead
+            return False  # Entity is still alive
+
+    def draw_health_bar(self, win):
+            bar_width = 75
+            bar_height = 10
+            x = self.rect.x + self.width // 2 - bar_width // 2
+            draw_bar(win, x, self.rect.y - 15, bar_width, bar_height, self.currHp, self.maxHp, (255, 0, 0), (0, 255, 0))
+    
+    def draw_cooldown_bar(self, win):
+        bar_width = 75
+        bar_height = 5
+        x = self.rect.x + self.width // 2 - bar_width // 2
+        draw_bar(win, x, self.rect.y - 25, bar_width, bar_height, self.attack_timer, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
+    
     @property
     def x(self):
             return self.rect.x
