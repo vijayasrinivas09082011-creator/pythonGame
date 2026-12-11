@@ -9,12 +9,16 @@ def draw_bar(win, x, y, width, height, value, max_value, background, foreground)
 class Sprite:
     WIDTH = HEIGHT = 50
     ATTACK_COOLDOWN = 30
-    def __init__(self, x, y, dmg,filepath):
+    ATTACK_DURATION = 30
+    def __init__(self, x, y, dmg, vel, hp, filepath):
         self.fp = filepath
-        self.rect = pygame.Rect(x, y, self.width, self.height)
+        self.rect = pygame.Rect(x, y, self.WIDTH, self.HEIGHT)
         self.x = x
         self.y = y
         self.damage = dmg
+        self.vel = vel
+        self.maxHp = hp
+        self.currHp = hp
         # idle variables
         self.idle_counter = 0;
         self.idle_sprites = []
@@ -22,7 +26,7 @@ class Sprite:
              self.idle_sprites.append(
                   pygame.transform.scale(
                        pygame.image.load(
-                            f"sprites\{self.fp}\idle\idle{i}.png"
+                            f"sprites/{self.fp}/idle/idle{i}.png"
                        ), (Sprite.WIDTH, Sprite.HEIGHT)
                     )
                 )
@@ -34,16 +38,18 @@ class Sprite:
                self.hurt_sprites.append(
                   pygame.transform.scale(
                        pygame.image.load(
-                            f"sprites\{self.fp}\hrt\hrt{i}.png"
+                            f"sprites/{self.fp}/hrt/hrt{i}.png"
                        ), (Sprite.WIDTH, Sprite.HEIGHT)
                     )
                 )  
         # attacking variables
+        self.attack_timer = 0
+        self.attack_animation_timer = 0
         self.attack_cooldown_timer = 0
         self.attacking_sprite = pygame.transform.scale(
             pygame.image.load(
                  f"sprites/{self.fp}/attack.png"),  
-                 (self.width * 1.2, self.height * 1.2)
+                 (self.WIDTH * 1.2, self.HEIGHT * 1.2)
         )
         # invulenrable variables
         self.invulnerable = False
@@ -70,6 +76,8 @@ class Sprite:
         if not self.isFacingRight:
             image = pygame.transform.flip(image, True, False)  #makes sure player is facing right direction  
         win.blit(image, (self.x, self.y))
+        self.draw_health_bar(win)
+        self.draw_cooldown_bar(win)
 
 
     def take_damage(self, amount):
@@ -83,13 +91,13 @@ class Sprite:
     def draw_health_bar(self, win):
             bar_width = 75
             bar_height = 10
-            x = self.rect.x + self.width // 2 - bar_width // 2
+            x = self.rect.x + self.WIDTH // 2 - bar_width // 2
             draw_bar(win, x, self.rect.y - 15, bar_width, bar_height, self.currHp, self.maxHp, (255, 0, 0), (0, 255, 0))
     
     def draw_cooldown_bar(self, win):
         bar_width = 75
         bar_height = 5
-        x = self.rect.x + self.width // 2 - bar_width // 2
+        x = self.rect.x + self.WIDTH // 2 - bar_width // 2
         draw_bar(win, x, self.rect.y - 25, bar_width, bar_height, self.attack_timer, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
     
     @property

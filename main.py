@@ -13,7 +13,6 @@ class RpgGame:
         self.CLOCK = pygame.time.Clock()
         self.bg_image = pygame.image.load(r"sprites\bg.jpg")
         self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
-
         self.player = Player(self.WIDTH // 2 - Player.width // 2, self.HEIGHT // 2 - Player.height // 2)
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
 

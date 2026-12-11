@@ -1,8 +1,8 @@
 import pygame
-from game_utils import d, draw_bar
+from game_utils import draw_bar
 
 class Player:
-    width = height = d
+    width = height = 50
     ATTACK_COOLDOWN = 30
 
     def __init__(self, x, y):
