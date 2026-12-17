@@ -10,9 +10,14 @@ running = True
 class RpgGame:
     def __init__(self):
         self.WIDTH = 800
-        self.HEIGHT = 500
+        self.HEIGHT = 500        
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
         self.CLOCK = pygame.time.Clock()
+        self.currRound = 1
+        self.round_going_on = True
+        self.font = pygame.font.SysFont("comicsans", 50)
+        self.smallFont = pygame.font.SysFont("comicsans", 20)
+
         self.bg_image = pygame.image.load(r"sprites\bg.jpg")
         self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
         self.player = Player(self.WIDTH // 2 - Player.WIDTH // 2, self.HEIGHT // 2 - Player.HEIGHT // 2)
@@ -38,12 +43,14 @@ class RpgGame:
         self.player.draw(self.WIN)
         self.player.draw_health_bar(self.WIN)
         self.player.draw_cooldown_bar(self.WIN)
+        self.spawn_enemies_for_round()
         for enemy in self.enemies:
             if enemy.currHp <= 0:  # Only draw the enemy if it's alive
                 self.enemies.remove(enemy)
             else:
                 enemy.draw(self.WIN)
-        pygame.display.update()  # Update the display
+        pygame.display.update()
+        self.display_round()  # Update the display
 
     def check_movement(self):
         keys = pygame.key.get_pressed()
@@ -64,12 +71,33 @@ class RpgGame:
                     self.enemies.append(Enemy(x,y))
                     break;
 
-    def lose_screen(self):
-        font = pygame.font.SysFont("comicsans", 50)
-        text = font.render("You Lost!", True, (255, 0, 0))
+    def spawn_enemies_for_round(self):
+        self.check_round_over()
+        if (self.round_going_on):
+            return
+        enemiesToSpawn = self.get_enemies_by_round(self.currRound)
+        for i in range(enemiesToSpawn):
+            self.spawn_enemies()
+        self.round_going_on = True
+
+    def lose_screen(self):        
+        text = self.font.render("You Lost!", True, (255, 0, 0))
         self.WIN.blit(text, (self.WIDTH // 2 - text.get_width() // 2, self.HEIGHT // 2 - text.get_height() // 2))
         pygame.display.update()
         pygame.time.delay(3000)  # Display the lose screen for 3 seconds
+
+    def check_round_over(self):
+        if self.enemies == []:
+            self.currRound += 1
+            self.round_going_on = False
+
+    def display_round(self):
+        roundTxt = self.smallFont.render(f"Current Round: {self.currRound}", True, (0,0,0))
+        self.WIN.blit(roundTxt, (10,10))
+        pygame.display.update()
+
+    def get_enemies_by_round(self, roundNum):
+        return round(1.17857 * roundNum + 0.571429)
 
 if __name__ == "__main__":
     game = RpgGame()

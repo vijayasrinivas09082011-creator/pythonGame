@@ -47,6 +47,7 @@ class Sprite:
         self.attack_timer = 0
         self.attack_animation_timer = 0
         self.attack_cooldown_timer = 0
+        self.isAttacking = False
         self.attacking_sprite = pygame.transform.scale(
             pygame.image.load(
                  f"sprites/{self.fp}/attack.png"),  
