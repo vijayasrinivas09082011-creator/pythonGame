@@ -19,6 +19,7 @@ class Sprite:
         self.vel = vel
         self.maxHp = hp
         self.currHp = hp
+        self.isFacingRight = False
         # idle variables
         self.idle_counter = 0;
         self.idle_sprites = []

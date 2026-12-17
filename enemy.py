@@ -3,12 +3,12 @@ from game_utils import Sprite
 
 class Enemy(Sprite):
     def __init__(self, x, y):
-        super().__init__(x,y,15,3, 50,"enemySprites")
+        super().__init__(x,y,dmg=15, vel=2.5, hp = 75, filepath="enemySprites")
     
     def move(self, player):
         in_attack_range = self.rect.inflate(super().WIDTH, super().HEIGHT).colliderect(player.rect) #checks if player is in enemy attacking range
         if player.isAttacking and self.rect.colliderect(player.attack_rect): # checks if the enemy was hit by the player
-            self.take_damage(player.attack_damage)
+            self.take_damage(player.damage)
             player.isAttacking = False
         self.isFacingRight = player.rect.x >= self.rect.x
         if self.attack_animation_timer: 
