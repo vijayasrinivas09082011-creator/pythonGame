@@ -7,7 +7,7 @@ class Player(Sprite):
     @property
     def attack_rect(self):
         if self.isAttacking:
-            return self.rect.inflate(super().WIDTH // 2, super().HEIGHT // 2)
+            return self.rect.inflate(super().WIDTH * 1.3, super().HEIGHT * 1.3)
         return self.rect.copy() 
     
     def move(self, keys):

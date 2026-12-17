@@ -2,12 +2,11 @@ from player import Player
 from enemy import Enemy
 import pygame
 import random
-
 pygame.font.init()
 running = True
 
 
-class RpgGame:
+class Game:
     def __init__(self):
         self.WIDTH = 800
         self.HEIGHT = 500        
@@ -23,6 +22,12 @@ class RpgGame:
         self.player = Player(self.WIDTH // 2 - Player.WIDTH // 2, self.HEIGHT // 2 - Player.HEIGHT // 2)
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
 
+        self.apples = []
+        self.apple_sprite = pygame.transform.scale(
+            pygame.image.load("sprites/apple.png"),
+            (20,20)
+        )
+
     def run_game(self): 
         global running
         while running:
@@ -37,6 +42,10 @@ class RpgGame:
             self.CLOCK.tick(60)# Limit the frame rate to 60 FPS
         pygame.quit()
 
+    @staticmethod
+    def spawn_apple(): 
+        return random.random() > 0.6;
+
     def draw_window(self):
         self.WIN.blit(self.bg_image, (0, 0))  # Draw the background image
         self.player.draw(self.WIN)
@@ -46,10 +55,30 @@ class RpgGame:
         for enemy in self.enemies:
             if enemy.currHp <= 0:  # Only draw the enemy if it's alive
                 self.enemies.remove(enemy)
+                if Game.spawn_apple():
+                    self.apples.append(
+                        {
+                            "x" : enemy.x, 
+                            "y" : enemy.y}
+                    )
             else:
                 enemy.draw(self.WIN)
+        self.draw_apples(self.WIN)
         pygame.display.update()
         self.display_round()  # Update the display
+
+    def draw_apples(self, win):
+        for apple in self.apples:
+            nearPlayer = ( (self.player.y - apple["y"]) ** 2 + (self.player.x - apple["x"]) ** 2) ** 0.5 < 10
+            if not nearPlayer:
+                win.blit(self.apple_sprite, (
+                    apple["x"], 
+                    apple["y"]))
+            else:
+                self.apples.remove(apple)
+                self.player.currHp = self.player.currHp + 10
+                if (self.player.currHp > self.player.maxHp):
+                    self.player.currHp = self.player.maxHp
 
     def check_movement(self):
         keys = pygame.key.get_pressed()
@@ -64,6 +93,7 @@ class RpgGame:
             while True:
                 x = random.randint(0, self.WIDTH)
                 y = random.randint(0, self.HEIGHT)
+                nearPlayer = ( (self.player.x - x) ** 2 +  (self.player.y - y) ** 2) ** 0.5 < 50
                 nearPlayerX = abs(self.player.x - x) < 50
                 nearPlayerY  = abs(self.player.y - y) < 50
                 if not nearPlayerX and not nearPlayerY:
@@ -99,5 +129,5 @@ class RpgGame:
         return round(1.17857 * roundNum + 0.571429)
 
 if __name__ == "__main__":
-    game = RpgGame()
+    game = Game()
     game.run_game()
