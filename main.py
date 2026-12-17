@@ -1,6 +1,8 @@
 from player import Player
 from enemy import Enemy
 import pygame
+import random
+
 pygame.font.init()
 running = True
 
@@ -15,6 +17,7 @@ class RpgGame:
         self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
         self.player = Player(self.WIDTH // 2 - Player.WIDTH // 2, self.HEIGHT // 2 - Player.HEIGHT // 2)
         self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
+
     def run_game(self): 
         global running
         while running:
@@ -50,6 +53,16 @@ class RpgGame:
     def move_enemies(self):
         for enemy in self.enemies:
             enemy.move(self.player)
+
+    def spawn_enemies(self):
+            while True:
+                x = random.randint(0, self.WIDTH)
+                y = random.randint(0, self.HEIGHT)
+                nearPlayerX = abs(self.player.x - x) < 50
+                nearPlayerY  = abs(self.player.y - y) < 50
+                if not nearPlayerX and not nearPlayerY:
+                    self.enemies.append(Enemy(x,y))
+                    break;
 
     def lose_screen(self):
         font = pygame.font.SysFont("comicsans", 50)

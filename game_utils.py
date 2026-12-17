@@ -100,6 +100,8 @@ class Sprite:
         bar_height = 5
         x = self.rect.x + self.WIDTH // 2 - bar_width // 2
         draw_bar(win, x, self.rect.y - 25, bar_width, bar_height, self.attack_timer, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
+
+
     
     @property
     def x(self):
