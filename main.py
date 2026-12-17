@@ -33,9 +33,8 @@ class RpgGame:
             self.draw_window()
             if self.player.currHp <= 0:
                 running = False
+                self.lose_screen()
             self.CLOCK.tick(60)# Limit the frame rate to 60 FPS
-        if self.player.currHp < 0:
-            self.lose_screen()  # Check if the player has lost the game
         pygame.quit()
 
     def draw_window(self):
@@ -81,7 +80,7 @@ class RpgGame:
         self.round_going_on = True
 
     def lose_screen(self):        
-        text = self.font.render("You Lost!", True, (255, 0, 0))
+        text = self.font.render(f"You Lost on Round {self.currRound}!", True, (255, 0, 0))
         self.WIN.blit(text, (self.WIDTH // 2 - text.get_width() // 2, self.HEIGHT // 2 - text.get_height() // 2))
         pygame.display.update()
         pygame.time.delay(3000)  # Display the lose screen for 3 seconds
