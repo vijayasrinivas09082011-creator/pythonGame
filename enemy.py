@@ -21,14 +21,15 @@ class Enemy(Sprite):
         hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable 
         # checks if player was hit while they were not invulnerable
         if (hitPlayer):
+            print("getting hit")
             player.take_damage(self.damage)
             player.is_hurt = 0
             player.invulnerable = True
             player.invulnerability_timer = 60
             self.isAttacking = False
-            if player.invulnerability_timer > 0: #this makes sure enemies can not spam attack the player all at once
-                player.invulnerability_timer -= 1
-                player.invulnerable = player.invulnerability_timer > 0
+        if player.invulnerability_timer > 0: #this makes sure enemies can not spam attack the player all at once
+            player.invulnerability_timer -= 1
+            player.invulnerable = player.invulnerability_timer > 0
     
     def attack(self, player):
         in_attack_range = self.rect.inflate(super().WIDTH, super().HEIGHT).colliderect(player.rect) #checks if player is in enemy attacking range
