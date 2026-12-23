@@ -21,7 +21,7 @@ class Sprite:
         self.vel = vel
         self.maxHp = hp
         self.currHp = hp
-        self.isFacingRight = False
+        self.isFacing = "right"
         # idle variables
         self.idle_counter = 0;
         self.idle_sprites = []
@@ -77,7 +77,7 @@ class Sprite:
             image = self.idle_sprites[int(self.idle_counter)]
             self.idle_counter += 0.1
             self.idle_counter %= len(self.idle_sprites)  #resets counter to a low integer to not waste storage(i think thats how it works)
-        if not self.isFacingRight:
+        if not self.isFacing == "right":
             image = pygame.transform.flip(image, True, False)  #makes sure player is facing right direction  
         win.blit(image, (self.x, self.y))
         self.draw_health_bar(win)
@@ -104,8 +104,6 @@ class Sprite:
         x = self.rect.x + self.WIDTH // 2 - bar_width // 2
         draw_bar(win, x, self.rect.y - 25, bar_width, bar_height, self.attack_timer, self.ATTACK_COOLDOWN, (128, 128, 128), (255, 255, 0))
 
-
-    
     @property
     def x(self):
         return self.rect.x
@@ -124,3 +122,6 @@ class Sprite:
         can_go_up = value >= 0
         if can_go_down and can_go_up:
             self.rect.y = value
+
+
+    
