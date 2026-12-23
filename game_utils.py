@@ -10,7 +10,9 @@ class Sprite:
     WIDTH = HEIGHT = 50
     ATTACK_COOLDOWN = 30
     ATTACK_DURATION = 30
-    def __init__(self, x, y, dmg, vel, hp, filepath):
+    def __init__(self, ScreenWidth, ScreenHeight, x, y, dmg, vel, hp, filepath):
+        self.sw = ScreenWidth
+        self.sh = ScreenHeight
         self.fp = filepath
         self.rect = pygame.Rect(x, y, self.WIDTH, self.HEIGHT)
         self.x = x
@@ -106,13 +108,19 @@ class Sprite:
     
     @property
     def x(self):
-            return self.rect.x
+        return self.rect.x
     @property
     def y(self):
         return self.rect.y
     @x.setter
     def x(self, value):
-        self.rect.x = value
+        can_go_right = value <= self.sw - (self.WIDTH)
+        can_go_left = value >= 0
+        if can_go_left and can_go_right:
+            self.rect.x = value
     @y.setter
     def y(self, value):
-        self.rect.y = value
+        can_go_down = value <= self.sh - (self.HEIGHT)
+        can_go_up = value >= 0
+        if can_go_down and can_go_up:
+            self.rect.y = value

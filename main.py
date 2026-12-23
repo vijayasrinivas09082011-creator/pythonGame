@@ -13,15 +13,15 @@ class Game:
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
         self.CLOCK = pygame.time.Clock()
         self.currRound = 1
-        self.round_going_on = True
+        self.round_going_on = False
         self.font = pygame.font.SysFont("comicsans", 50)
         self.smallFont = pygame.font.SysFont("comicsans", 20)
 
         self.bg_image = pygame.image.load(r"sprites\bg.jpg")
         self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
-        self.player = Player(self.WIDTH // 2 - Player.WIDTH // 2, self.HEIGHT // 2 - Player.HEIGHT // 2)
-        self.enemies = [ Enemy(100, 100), Enemy(700, 400) ]
-
+        self.player = Player(ScreenWidth=self.WIDTH, ScreenHeight=self.HEIGHT, x=self.WIDTH // 2 - Player.WIDTH // 2, y=self.HEIGHT // 2 - Player.HEIGHT // 2)
+        self.enemies = []
+        print(self.get_enemies_by_round(self.currRound))
         self.apples = []
         self.apple_sprite = pygame.transform.scale(
             pygame.image.load("sprites/apple.png"),
@@ -89,16 +89,13 @@ class Game:
         for enemy in self.enemies:
             enemy.move(self.player)
 
-    def spawn_enemies(self):
+    def spawn_enemy(self):
             while True:
                 x = random.randint(0, self.WIDTH)
                 y = random.randint(0, self.HEIGHT)
                 nearPlayer = ( (self.player.x - x) ** 2 +  (self.player.y - y) ** 2) ** 0.5 < 50
-                nearPlayerX = abs(self.player.x - x) < 50
-                nearPlayerY  = abs(self.player.y - y) < 50
-                if not nearPlayerX and not nearPlayerY:
-                    self.enemies.append(Enemy(x,y))
-                    break;
+                if not nearPlayer:
+                    return Enemy(self.WIDTH, self.HEIGHT, x,y)
 
     def spawn_enemies_for_round(self):
         self.check_round_over()
@@ -106,7 +103,7 @@ class Game:
             return
         enemiesToSpawn = self.get_enemies_by_round(self.currRound)
         for i in range(enemiesToSpawn):
-            self.spawn_enemies()
+            self.enemies.append(self.spawn_enemy())
         self.round_going_on = True
 
     def lose_screen(self):        
@@ -116,7 +113,7 @@ class Game:
         pygame.time.delay(3000)  # Display the lose screen for 3 seconds
 
     def check_round_over(self):
-        if self.enemies == []:
+        if self.enemies == [] and self.round_going_on:
             self.currRound += 1
             self.round_going_on = False
 
@@ -126,7 +123,7 @@ class Game:
         pygame.display.update()
 
     def get_enemies_by_round(self, roundNum):
-        return round(1.17857 * roundNum + 0.571429)
+        return round(1.17857 * roundNum + 0.571429) # desmos regression
 
 if __name__ == "__main__":
     game = Game()

@@ -3,8 +3,10 @@ from game_utils import Sprite
 class Enemy(Sprite):
     ATTACK_COOLDOWN = 45
     ATTACK_DURATION = 30
-    def __init__(self, x, y):
-        super().__init__(x,y,dmg=15, vel=2.5, hp = 25, filepath="enemySprites")
+    def __init__(self, ScreenHeight, ScreeWidth, x, y):
+        super().__init__(ScreenHeight=ScreenHeight, ScreenWidth= ScreeWidth, 
+                         x = x,y = y,
+                         dmg=15, vel=2.5, hp = 25, filepath="enemySprites")
     
     def move(self, player):
         in_attack_range = self.rect.inflate(super().WIDTH, super().HEIGHT).colliderect(player.rect) #checks if player is in enemy attacking range

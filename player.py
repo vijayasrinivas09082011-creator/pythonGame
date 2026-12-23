@@ -2,8 +2,8 @@ import pygame
 from game_utils import Sprite
 
 class Player(Sprite):
-    def __init__(self, x, y):
-        super().__init__(x=x, y=y,dmg=20, filepath="playerSprites", hp=75, vel=5)
+    def __init__(self, ScreenWidth, ScreenHeight, x, y):
+        super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=75, vel=5)
     @property
     def attack_rect(self):
         if self.isAttacking:
@@ -18,27 +18,14 @@ class Player(Sprite):
         )
         if self.isAttacking:
             self.attack_cooldown_timer = self.ATTACK_COOLDOWN # resets cooldown so player can not spam attack
-        if (keys[pygame.K_a] or keys[pygame.K_LEFT]) and self.x - self.vel > 0:  # Move left
+        if (keys[pygame.K_a] or keys[pygame.K_LEFT]):  # Move left
             self.x -= self.vel
             self.isFacingRight = False
-        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]) and self.x + self.vel + super().WIDTH < 800:  # Move right
+        if (keys[pygame.K_d] or keys[pygame.K_RIGHT]):  # Move right
             self.x += self.vel
             self.isFacingRight = True
-        if (keys[pygame.K_w] or keys[pygame.K_UP]) and self.y - self.vel > 0:  # Move up
+        if (keys[pygame.K_w] or keys[pygame.K_UP]):  # Move up
             self.y -= self.vel
-        if (keys[pygame.K_s] or keys[pygame.K_DOWN]) and self.y + self.vel + super().HEIGHT < 500:  # Move down
+        if (keys[pygame.K_s] or keys[pygame.K_DOWN]):  # Move down
             self.y += self.vel
-    
-    @property
-    def x(self):
-        return self.rect.x
-    @property
-    def y(self):
-        return self.rect.y
-    @x.setter
-    def x(self, value):
-        self.rect.x = value
-    @y.setter
-    def y(self, value):
-        self.rect.y = value
-
+  
