@@ -28,7 +28,7 @@ Balancing the game, making the animations, and adding the cooldown bars were all
 # Development
 1. Clone to device  ```https://github.com/vijayasrinivas09082011-creator/pythonGame.git```
 2. Make sure project directory is correct
-   ```text
+```text
 pythonGame/
 ├── main.py
 ├── player.py
