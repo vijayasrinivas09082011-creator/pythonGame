@@ -32,9 +32,9 @@ class Enemy(Sprite):
     
     def attack(self, player):
         in_attack_range = self.rect.inflate(super().WIDTH, super().HEIGHT).colliderect(player.rect) #checks if player is in enemy attacking range
-        if player.isAttacking and self.rect.colliderect(player.attack_rect): # checks if the enemy was hit by the player
+        if player.isAttacking and not player.attack_has_hit and self.rect.colliderect(player.attack_rect): # checks if the enemy was hit by the player
             self.take_damage(player.damage)
-            player.isAttacking = False
+            player.attack_has_hit = True
         self.isFacing = "right" if player.rect.x >= self.rect.x else "left"
 
         if self.attack_animation_timer: 

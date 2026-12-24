@@ -10,6 +10,8 @@ class Player(Sprite):
         self.dash_duration = 15
         self.curr_dash_duration = 0
         self.dash_dir = (0,0)
+        self.attack_has_hit = False
+        self.ATTACK_DURATION = 20
         self.possible_directions = {
             "right" : (1,0),
             "left" : (-1,0),
@@ -21,7 +23,7 @@ class Player(Sprite):
     @property
     def attack_rect(self):
         if self.isAttacking:
-            return self.rect.inflate(super().WIDTH * 1.3, super().HEIGHT * 1.3)
+            return self.rect.inflate(super().WIDTH * 1.4, super().HEIGHT)
         return self.rect.copy() 
 
     def move(self, keys):
@@ -43,13 +45,20 @@ class Player(Sprite):
   
     def attack(self):
         if self.attack_cooldown_timer > 0:
-            self.attack_cooldown_timer -= 1 # decrements timer so player can eventually attack
-        self.isAttacking = (
-            pygame.mouse.get_just_pressed()[0] and self.attack_cooldown_timer == 0 # checks if left click is pressed down
-        )
-        if self.isAttacking:
-            self.attack_cooldown_timer = self.ATTACK_COOLDOWN # resets cooldown so player can not spam attack
-            self.attack_timer += 1
+            self.attack_cooldown_timer -= 1
+            self.attack_timer = self.ATTACK_COOLDOWN - self.attack_cooldown_timer
+
+        if self.attack_animation_timer > 0:
+            self.attack_animation_timer -= 1
+            self.isAttacking = self.attack_animation_timer > 0
+        elif pygame.mouse.get_just_pressed()[0] and self.attack_cooldown_timer == 0:
+            self.isAttacking = True
+            self.attack_animation_timer = self.ATTACK_DURATION
+            self.attack_cooldown_timer = self.ATTACK_COOLDOWN
+            self.attack_timer = 0
+            self.attack_has_hit = False
+        else:
+            self.isAttacking = False
 
     def dash(self, keys):
         if keys[pygame.K_SPACE] and self.dash_timer == 0 and self.curr_dash_duration == 0 and not self.isDashing:
