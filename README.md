@@ -1,5 +1,5 @@
 # Python Game
-## This is my python game where you are a knight fighting endless waves of orcs.
+This is my python game where you are a knight fighting endless waves of orcs.
 ## Built with only pygame, the game has instructions built in where you can view before you start and during the game
 
 # Controls
@@ -13,7 +13,7 @@ Attack - Right Click
 3. Defeat endless waves of enemies
 
 # Disclaimers
-# Balancing the game, making the animations, and adding the cooldown bars were all difficult so their still might be bugs
+Balancing the game, making the animations, and adding the cooldown bars were all difficult so their still might be bugs
 ## Links to all sprites
 - [Player and Enemy Sprites]https://zerie.itch.io/tiny-rpg-character-asset-pack
 - [Apple Sprite]https://santigou.itch.io/apple-sprite
