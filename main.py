@@ -1,5 +1,6 @@
 from player import Player
 from enemy import Enemy
+from start_screen import StartScreen
 import pygame
 import random
 pygame.font.init()
@@ -36,37 +37,58 @@ class Game:
         )
 
         self.is_paused = False
-        self.is_done_starting = False
-        self.start_counter = 0
-        self.start_msg = ["3", "2", "1", "Start"]
-
-        self.is_showing_help = False
         self.help_screen = pygame.transform.scale(
             pygame.image.load("sprites/howToPlay.png"),
             (self.WIDTH//2,
             self.HEIGHT//2)
         )
-
-    def start_screen(self):
-        if self.start_counter < len(self.start_msg):
-            self.draw_window()
-            text = self.font.render(f"{self.start_msg[self.start_counter]}", True, (255, 0, 0))
-            self.WIN.blit(text, (self.WIDTH // 2 - text.get_width() // 2, self.HEIGHT // 2 - text.get_height() // 2))
-            pygame.display.update()
-            pygame.time.delay(1000)
-            self.start_counter+=1
-        else:
-            self.is_done_starting = True                
+        self.start_menu = StartScreen(
+            self.WIN,
+            self.WIDTH,
+            self.HEIGHT,
+            self.bg_image,
+            self.help_screen,
+        )
 
 
     def run_game(self): 
+        self.start_menu.draw()
+        while self.is_running and not self.start_menu.isDone:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.is_running = False
+                    break
+                self.start_menu.handle_event(event)
+            if self.is_running and not self.start_menu.isDone:
+                self.start_menu.draw()
+                self.CLOCK.tick(60)
+
+        if self.is_running and self.start_menu.isDone:
+            self.start_countdown()
+
         while self.is_running:
-            events = pygame.event.get();
-            """if not self.is_done_starting:
-                self.start_screen()
-                continue"""
+            events = pygame.event.get()
             self.game_loop(events)
         pygame.quit()
+
+    def start_countdown(self):
+        for count in ("3", "2", "1", "Start"):
+            self.draw_window()
+            text = self.font.render(count, True, (255, 0, 0))
+            self.WIN.blit(
+                text,
+                (
+                    self.WIDTH // 2 - text.get_width() // 2,
+                    self.HEIGHT // 2 - text.get_height() // 2,
+                ),
+            )
+            pygame.display.update()
+            pygame.time.delay(1000)
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.is_running = False
+                    return
 
     def game_loop(self, events):
         for event in events:
