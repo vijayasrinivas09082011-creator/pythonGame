@@ -36,6 +36,7 @@ class Game:
             (25,25)
         )
 
+        self.start_countdown_happening = False
         self.is_paused = False
         self.help_screen = pygame.transform.scale(
             pygame.image.load("sprites/howToPlay.png"),
@@ -64,16 +65,21 @@ class Game:
                 self.CLOCK.tick(60)
 
         if self.is_running and self.start_menu.isDone:
-            self.start_countdown()
+            self.start_countdown(
+                ("3", "2", "1", "Start")
+            )
 
         while self.is_running:
             events = pygame.event.get()
             self.game_loop(events)
         pygame.quit()
 
-    def start_countdown(self):
-        for count in ("3", "2", "1", "Start"):
-            self.draw_window()
+    def start_countdown(self, msg):
+        for count in msg:
+            if count == "1" or count == "Start":
+                self.draw_window()
+            else:
+                self.WIN.blit(self.bg_image, (0,0))
             text = self.font.render(count, True, (255, 0, 0))
             self.WIN.blit(
                 text,
@@ -197,6 +203,9 @@ class Game:
         if self.enemies == [] and self.round_going_on:
             self.currRound += 1
             self.round_going_on = False
+            self.start_countdown(
+                (f"Start Round {self.currRound}",)
+            )
 
     def display_round(self):
         roundTxt = self.smallFont.render(f"Current Round: {self.currRound}", True, (0,0,0))

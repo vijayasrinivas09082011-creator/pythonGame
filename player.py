@@ -3,7 +3,8 @@ from game_utils import Sprite
 
 class Player(Sprite):
     def __init__(self, ScreenWidth, ScreenHeight, x, y):
-        super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=100, vel=5)
+        super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=8*15, vel=5)
+        #hp is 8 enemy attacks
         self.dash_cooldown = 15
         self.dash_timer = 0
         self.dash_distance = 25
