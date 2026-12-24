@@ -8,6 +8,7 @@ running = True
 
 class Game:
     def __init__(self):
+        self.is_running = True
         self.WIDTH = 800
         self.HEIGHT = 500        
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
@@ -27,19 +28,77 @@ class Game:
             (20,20)
         )
 
+
+        self.pause_button = pygame.Rect(self.WIDTH - 50, 25, 25, 25)
+        self.pause_button_sprite = pygame.transform.scale(
+            pygame.image.load("sprites/pause_button.png").convert_alpha(),
+            (25,25)
+        )
+
+        self.is_paused = False
+        self.is_done_starting = False
+        self.start_counter = 0
+        self.start_msg = ["3", "2", "1", "Start"]
+
+        self.is_showing_help = False
+        self.help_screen = pygame.transform.scale(
+            pygame.image.load("sprites/howToPlay.png"),
+            (self.WIDTH//2,
+            self.HEIGHT//2)
+        )
+
+    def start_screen(self):
+        if self.start_counter < len(self.start_msg):
+            self.draw_window()
+            text = self.font.render(f"{self.start_msg[self.start_counter]}", True, (255, 0, 0))
+            self.WIN.blit(text, (self.WIDTH // 2 - text.get_width() // 2, self.HEIGHT // 2 - text.get_height() // 2))
+            pygame.display.update()
+            pygame.time.delay(1000)
+            self.start_counter+=1
+        else:
+            self.is_done_starting = True                
+
+
     def run_game(self): 
-        global running
-        while running:
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
+        while self.is_running:
+            events = pygame.event.get();
+            """if not self.is_done_starting:
+                self.start_screen()
+                continue"""
+            self.game_loop(events)
+        pygame.quit()
+
+    def game_loop(self, events):
+        for event in events:
+            if event.type == pygame.QUIT:
+                self.is_running = False
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if self.pause_button.collidepoint(event.pos):
+                    self.is_paused = not self.is_paused
+                    continue
+        if self.is_paused:
+            self.draw_pause_screen()
+        else:
             self.check_movement()
             self.draw_window()
             if self.player.currHp <= 0:
-                running = False
+                self.is_running = False
                 self.lose_screen()
-            self.CLOCK.tick(60)# Limit the frame rate to 60 FPS
-        pygame.quit()
+        self.CLOCK.tick(60)
+
+    def draw_pause_screen(self):
+        text = self.font.render("Paused", True, (255, 255, 255))
+        tw = text.width
+        th = text.height + self.help_screen.height
+        self.WIN.blit(
+            text,
+            (self.WIDTH // 2 - tw // 2,
+             self.HEIGHT // 2 - th // 2 )
+        )
+        self.WIN.blit(self.help_screen, 
+                      (self.WIDTH//2 - self.help_screen.width//2, 
+                       self.HEIGHT // 2 - th//4))
+        pygame.display.update()
 
     @staticmethod
     def spawn_apple(): 
@@ -63,6 +122,7 @@ class Game:
             else:
                 enemy.draw(self.WIN)
         self.draw_apples(self.WIN)
+        self.WIN.blit(self.pause_button_sprite, self.pause_button.topleft)
         pygame.display.update()
         self.display_round()  # Update the display
 
