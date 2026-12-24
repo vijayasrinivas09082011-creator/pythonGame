@@ -9,7 +9,8 @@ This is my python game where you are a knight fighting endless waves of orcs.
 # Controls
 Move - Arrow Keys or WASD, both work
 Dash - Click space to dash in the direction you are moving
-Attack - Right Click
+Attack - Left Click
+Pause - Left Click on Pause Button
 
 # How to Play
 1. Run main.py
