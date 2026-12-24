@@ -78,23 +78,23 @@ class Game:
                 self.player.currHp = self.player.currHp + 10
                 if (self.player.currHp > self.player.maxHp):
                     self.player.currHp = self.player.maxHp
-
+    
     def check_movement(self):
         keys = pygame.key.get_pressed()
         self.player.move(keys)
         self.move_enemies()
-
+    
     def move_enemies(self):
         for enemy in self.enemies:
             enemy.move(self.player)
 
     def spawn_enemy(self):
-            while True:
-                x = random.randint(0, self.WIDTH)
-                y = random.randint(0, self.HEIGHT)
-                nearPlayer = ( (self.player.x - x) ** 2 +  (self.player.y - y) ** 2) ** 0.5 < 50
-                if not nearPlayer:
-                    return Enemy(self.WIDTH, self.HEIGHT, x,y)
+        while True:
+            x = random.randint(0, self.WIDTH)
+            y = random.randint(0, self.HEIGHT)
+            nearPlayer = ( (self.player.x - x) ** 2 +  (self.player.y - y) ** 2) ** 0.5 < 50
+            if not nearPlayer:
+                return Enemy(self.WIDTH, self.HEIGHT, x,y)
 
     def spawn_enemies_for_round(self):
         self.check_round_over()

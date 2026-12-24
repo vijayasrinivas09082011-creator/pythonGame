@@ -35,7 +35,7 @@ class Enemy(Sprite):
         if player.isAttacking and self.rect.colliderect(player.attack_rect): # checks if the enemy was hit by the player
             self.take_damage(player.damage)
             player.isAttacking = False
-        self.isFacingRight = player.rect.x >= self.rect.x
+        self.isFacing = "right" if player.rect.x >= self.rect.x else "left"
 
         if self.attack_animation_timer: 
             # this lets the program know how long the enemy is attacking and how long it needs to use attack sprite over an idle sprite

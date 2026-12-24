@@ -5,15 +5,25 @@ class Player(Sprite):
     def __init__(self, ScreenWidth, ScreenHeight, x, y):
         super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=75, vel=5)
         self.dash_cooldown = 15
-        self.dash_timer = self.dash_cooldown
+        self.dash_timer = 0
         self.dash_distance = 25
+        self.dash_duration = 15
+        self.curr_dash_duration = 0
+        self.dash_dir = (0,0)
+        self.possible_directions = {
+            "right" : (1,0),
+            "left" : (-1,0),
+            "up" : (0,-1),
+            "down" : (0,1)           
+        }
+        self.isDashing = False
 
     @property
     def attack_rect(self):
         if self.isAttacking:
             return self.rect.inflate(super().WIDTH * 1.3, super().HEIGHT * 1.3)
         return self.rect.copy() 
-    
+
     def move(self, keys):
         self.attack()
         if (keys[pygame.K_a] or keys[pygame.K_LEFT]):  # Move left
@@ -29,7 +39,6 @@ class Player(Sprite):
             self.y += self.vel
             self.isFacing = "down"
         self.dash(keys)
-
         self.dash_timer -= 1 if self.dash_timer == 1 else 0
   
     def attack(self):
@@ -40,24 +49,25 @@ class Player(Sprite):
         )
         if self.isAttacking:
             self.attack_cooldown_timer = self.ATTACK_COOLDOWN # resets cooldown so player can not spam attack
+            self.attack_timer += 1
 
     def dash(self, keys):
-        if self.dash_timer == 0 and keys[pygame.K_SPACE]:
-            #write dash logic
-            x_movement = 0
-            y_movement = 0
-            if self.isFacing == "right":
-                x_movement += self.dash_distance
-            else:
-                x_movement -= self.dash_distance
-            if self.isFacing == "up":
-                y_movement += self.dash_distance
-            else:
-                y_movement -= self.dash_distance
-            self.x += x_movement
-            self.y += y_movement
+        if keys[pygame.K_SPACE] and self.dash_timer == 0 and self.curr_dash_duration == 0 and not self.isDashing:
+            self.dash_dir = self.possible_directions.get(self.isFacing)
+            self.curr_dash_duration = self.dash_duration
+            self.isDashing = True
             self.dash_timer = self.dash_cooldown
-            pass
-        #decrement dash counter
-        if self.dash_timer >= 1:
-            self.dash_timer -= 1
+   
+        if self.isDashing:        
+            self.x += self.dash_dir[0] * 5
+            self.y += self.dash_dir[1] * 5
+            self.curr_dash_duration -= 1
+            if self.curr_dash_duration < 0:
+                self.curr_dash_duration = 0
+                self.isDashing = False
+                self.dash_dir = (0,0)
+        elif self.dash_timer > 0:
+                self.dash_timer -= 1
+
+
+
