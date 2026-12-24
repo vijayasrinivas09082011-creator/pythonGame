@@ -3,19 +3,19 @@
 ## Built with only pygame, the game has instructions built in where you can view before you start and during the game
 
 # Controls
-## Move - Arrow Keys or WASD, both work
-## Dash - Click space to dash in the direction you are moving
-## Attack - Right Click
+Move - Arrow Keys or WASD, both work
+Dash - Click space to dash in the direction you are moving
+Attack - Right Click
 
 # How to Play
-# 1. Run main.py
-# 2. Click play
-# 3. Defeat endless waves of enemies
+1. Run main.py
+2. Click play
+3. Defeat endless waves of enemies
 
 # Disclaimers
 # Balancing the game, making the animations, and adding the cooldown bars were all difficult so their still might be bugs
 ## Links to all sprites
-## Player and Enemy Sprites - https://zerie.itch.io/tiny-rpg-character-asset-pack
-## Apple Sprite - https://santigou.itch.io/apple-sprite
-# Background - https://app.leonardo.ai/generation/image/seamless-2d-pixel-art-ground-tile-top-down-view-1eb6b4ec-fc14-4ce0-b67d-e1b134e28a6d
+- [Player and Enemy Sprites]https://zerie.itch.io/tiny-rpg-character-asset-pack
+- [Apple Sprite]https://santigou.itch.io/apple-sprite
+- [Background]https://app.leonardo.ai/generation/image/seamless-2d-pixel-art-ground-tile-top-down-view-1eb6b4ec-fc14-4ce0-b67d-e1b134e28a6d
 
