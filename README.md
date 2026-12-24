@@ -26,7 +26,21 @@ Balancing the game, making the animations, and adding the cooldown bars were all
 - The help screen was ai
 
 # Development
-1. Clone to device
-   `git clone`
+1. Clone to device  ```https://github.com/vijayasrinivas09082011-creator/pythonGame.git```
+2. Make sure project directory is correct
+   ```text
+pythonGame/
+├── main.py
+├── player.py
+├── enemy.py
+├── game_utils.py
+├── README.md
+├── sprites/
+│   ├── player/
+│   ├── enemies/
+│   ├── background/
+│   └── pickups/
+└── screenshots/
+    └── gameplay.png
 
 
