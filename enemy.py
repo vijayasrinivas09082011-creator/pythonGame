@@ -21,7 +21,6 @@ class Enemy(Sprite):
         hitPlayer = self.isAttacking and self.rect.colliderect(player.rect) and not player.invulnerable 
         # checks if player was hit while they were not invulnerable
         if (hitPlayer):
-            print("getting hit")
             player.take_damage(self.damage)
             player.is_hurt = 0
             player.invulnerable = True

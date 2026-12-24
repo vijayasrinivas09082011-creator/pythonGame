@@ -39,7 +39,6 @@ class Player(Sprite):
             pygame.mouse.get_just_pressed()[0] and self.attack_cooldown_timer == 0 # checks if left click is pressed down
         )
         if self.isAttacking:
-            print("attack")
             self.attack_cooldown_timer = self.ATTACK_COOLDOWN # resets cooldown so player can not spam attack
 
     def dash(self, keys):

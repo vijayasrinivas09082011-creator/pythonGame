@@ -21,7 +21,6 @@ class Game:
         self.bg_image = pygame.transform.scale(self.bg_image, (self.WIDTH, self.HEIGHT))
         self.player = Player(ScreenWidth=self.WIDTH, ScreenHeight=self.HEIGHT, x=self.WIDTH // 2 - Player.WIDTH // 2, y=self.HEIGHT // 2 - Player.HEIGHT // 2)
         self.enemies = []
-        print(self.get_enemies_by_round(self.currRound))
         self.apples = []
         self.apple_sprite = pygame.transform.scale(
             pygame.image.load("sprites/apple.png"),
