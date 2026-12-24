@@ -59,7 +59,7 @@ class StartScreen:
         pygame.display.update()
 
     def _draw_menu(self):
-        title = self.title_font.render("Python RPG", True, (255, 255, 255))
+        title = self.title_font.render("Python Game", True, (255, 255, 255))
         self.win.blit(
             title,
             (self.width // 2 - title.get_width() // 2, self.height // 4),
