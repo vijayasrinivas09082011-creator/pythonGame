@@ -13,7 +13,7 @@ class Game:
         self.WIN = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
         self.CLOCK = pygame.time.Clock()
         self.currRound = 1
-        self.round_going_on = False
+        self.round_going_on = False 
         self.font = pygame.font.SysFont("comicsans", 50)
         self.smallFont = pygame.font.SysFont("comicsans", 20)
 
@@ -68,7 +68,7 @@ class Game:
 
     def draw_apples(self, win):
         for apple in self.apples:
-            nearPlayer = ( (self.player.y - apple["y"]) ** 2 + (self.player.x - apple["x"]) ** 2) ** 0.5 < 10
+            nearPlayer = ( (self.player.y - apple["y"]) ** 2 + (self.player.x - apple["x"]) ** 2) ** 0.5 < 20
             if not nearPlayer:
                 win.blit(self.apple_sprite, (
                     apple["x"], 

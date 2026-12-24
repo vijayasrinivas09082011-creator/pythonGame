@@ -3,7 +3,7 @@ from game_utils import Sprite
 
 class Player(Sprite):
     def __init__(self, ScreenWidth, ScreenHeight, x, y):
-        super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=75, vel=5)
+        super().__init__(ScreenWidth = ScreenWidth, ScreenHeight = ScreenHeight, x=x, y=y,dmg=20, filepath="playerSprites", hp=100, vel=5)
         self.dash_cooldown = 15
         self.dash_timer = 0
         self.dash_distance = 25
@@ -11,7 +11,8 @@ class Player(Sprite):
         self.curr_dash_duration = 0
         self.dash_dir = (0,0)
         self.attack_has_hit = False
-        self.ATTACK_DURATION = 20
+        self.ATTACK_DURATION = 25
+        self.ATTACK_COOLDOWN = 50
         self.possible_directions = {
             "right" : (1,0),
             "left" : (-1,0),
@@ -23,7 +24,7 @@ class Player(Sprite):
     @property
     def attack_rect(self):
         if self.isAttacking:
-            return self.rect.inflate(super().WIDTH * 1.4, super().HEIGHT)
+            return self.rect.inflate(super().WIDTH * 1.7, super().HEIGHT * 1.1) #make player attack range larger so its possible for player to hit enemies without being hit
         return self.rect.copy() 
 
     def move(self, keys):
@@ -62,19 +63,23 @@ class Player(Sprite):
 
     def dash(self, keys):
         if keys[pygame.K_SPACE] and self.dash_timer == 0 and self.curr_dash_duration == 0 and not self.isDashing:
+            #dash just started
             self.dash_dir = self.possible_directions.get(self.isFacing)
             self.curr_dash_duration = self.dash_duration
             self.isDashing = True
             self.dash_timer = self.dash_cooldown
+            self.invulnerable = True
    
         if self.isDashing:        
             self.x += self.dash_dir[0] * 5
             self.y += self.dash_dir[1] * 5
             self.curr_dash_duration -= 1
-            if self.curr_dash_duration < 0:
+            if self.curr_dash_duration < 0: # dash is over
                 self.curr_dash_duration = 0
                 self.isDashing = False
                 self.dash_dir = (0,0)
+                self.invulnerable = False
+        #go through the dash frames        
         elif self.dash_timer > 0:
                 self.dash_timer -= 1
 
