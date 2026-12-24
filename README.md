@@ -26,8 +26,9 @@ Balancing the game, making the animations, and adding the cooldown bars were all
 - The help screen was ai
 
 # Development
-1. Clone to device  ```https://github.com/vijayasrinivas09082011-creator/pythonGame.git```
-2. Make sure project directory is correct
+1. Make sure python and pip are installed 
+2. Clone to device  ```https://github.com/vijayasrinivas09082011-creator/pythonGame.git```
+3. Make sure project directory is correct
 ```text
 pythonGame/
 ├── main.py
@@ -42,5 +43,8 @@ pythonGame/
 │   └── pickups/
 └── screenshots/
     └── gameplay.png
-
+```
+4. Make sure you are in pythonGame and run this command `pip install pygame-ce`
+5. When done run `pip list` and under packages you should see pygame
+6. Go into main.py and run it or in you terminal type `python main.py`
 
