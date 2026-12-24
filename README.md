@@ -2,7 +2,7 @@
 This is my python game where you are a knight fighting endless waves of orcs.
 ## Built with only pygame, the game has instructions built in where you can view before you start and during the game
 
-[image of game](screenshots/gameplay.png)
+[image of game](https://github.com/vijayasrinivas09082011-creator/pythonGame/blob/main/screenshots/gameplay.png)
 
 
 
