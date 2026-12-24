@@ -4,7 +4,7 @@ This is my python game where you are a knight fighting endless waves of orcs.
 
 ![Game Screenshot](screenshots/gameplay.png)
 
-
+[web demo](https://vijayasrinivas09082011-creator.github.io/pythonGame/)
 
 # Controls
 Move - Arrow Keys or WASD, both work
@@ -24,4 +24,9 @@ Balancing the game, making the animations, and adding the cooldown bars were all
 - [Apple Sprite](https://santigou.itch.io/apple-sprite)
 - [Background](https://app.leonardo.ai/generation/image/seamless-2d-pixel-art-ground-tile-top-down-view-1eb6b4ec-fc14-4ce0-b67d-e1b134e28a6d)
 - The help screen was ai
+
+# Development
+1. Clone to device
+   `git clone`
+
 
