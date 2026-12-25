@@ -24,7 +24,6 @@ Balancing the game, making the animations, and adding the cooldown bars were all
 - [Player and Enemy Sprites](https://zerie.itch.io/tiny-rpg-character-asset-pack)
 - [Apple Sprite](https://santigou.itch.io/apple-sprite)
 - [Background](https://app.leonardo.ai/generation/image/seamless-2d-pixel-art-ground-tile-top-down-view-1eb6b4ec-fc14-4ce0-b67d-e1b134e28a6d)
-- The help screen was ai
 
 # Development
 1. Make sure python and pip are installed 
