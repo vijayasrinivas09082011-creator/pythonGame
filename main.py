@@ -41,12 +41,16 @@ class Game:
             pygame.image.load("sprites/pause_button.png").convert_alpha(),
             (25, 25),
         )
+        self.play_button_sprite = pygame.transform.scale(
+            pygame.image.load("sprites/play_button.png").convert_alpha(),
+            (25, 25),
+        )
 
         self.start_countdown_happening = False
         self.is_paused = False
         self.help_screen = pygame.transform.scale(
             pygame.image.load("sprites/howToPlay.png"),
-            (self.WIDTH // 2, self.HEIGHT // 2),
+            (self.WIDTH // 1.5, self.HEIGHT // 1.5),
         )
         self.start_menu = StartScreen(
             self.WIN,
@@ -133,6 +137,7 @@ class Game:
                 self.HEIGHT // 2 - th // 4,
             ),
         )
+        self.WIN.blit(self.play_button_sprite, self.pause_button.topleft)
         pygame.display.update()
 
     @staticmethod
