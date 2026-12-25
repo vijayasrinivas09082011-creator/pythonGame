@@ -37,11 +37,11 @@ pythonGame/
 ├── enemy.py
 ├── game_utils.py
 ├── README.md
+├── start_screen.py
 ├── sprites/
 │   ├── player/
 │   ├── enemies/
-│   ├── background/
-│   └── pickups/
+│   ├── the rest of the sprites, bg, apple, how to play, pause/play
 └── screenshots/
     └── gameplay.png
 ```
