@@ -5,7 +5,7 @@ This is my python game where you are a knight fighting endless waves of orcs.
 ![Game Screenshot](screenshots/gameplay.png)
 
 [web demo](https://vijayasrinivas09082011-creator.github.io/pythonGame/) this is a bit slow, for best results download the game
-After playing, you need to re open the link to play again
+- After playing, you need to re open the link to play again
 
 # Controls
 Move - Arrow Keys or WASD, both work
